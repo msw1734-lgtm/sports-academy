@@ -1,6 +1,15 @@
 # Sports Academy checkpoint
 
-Updated November 30, 2026 (America/Chicago), during an actual development session. Started from fresh main `5a03fec993bf2db415994c64c86fb8c35629947c`. No root AGENTS.md was present. Hosting remains GitHub Pages; fetch current SHAs and merge concurrent changes before writes.
+Updated November 30, 2026 (America/Chicago), during an actual development session. Latest session started from fresh main `23dad61cedf4ae424b8b3ac8a032931d584b3cc8`; the preceding baseball-opening session started at `5a03fec993bf2db415994c64c86fb8c35629947c`. No root AGENTS.md was present. Hosting remains GitHub Pages; fetch current SHAs and merge concurrent changes before writes.
+
+## Latest session — baseball scorecard polish
+
+- Readable inning lists: `8bd4d097254c4cf9f24ea55287b447575536c352`. Every inning can be read vertically without sideways scrolling; each row identifies home/away teams and skipped at-bats. The traditional scoreboard remains available.
+- Scorecard summaries: `8f05fda290ce078b2120b3e0e03b1cf7f3c83b54`. Current and archived scorecards show saved batting/pitching plans, each team's runs/hits/walks, and final/walk-off/skipped-home-at-bat/in-progress labels. Totals come from existing saved inning data. No save schema or game logic changed.
+- Validation: existing suites again passed **3,431 checks** (742 baseball program, 1,138 engine, 1,551 football). Additional comparison of 27 baseball coach/plan seasons found identical full saved state before/after polish. Seeded script checks covered pending ties, walk-offs and skipped home halves. A real UI export independently confirmed the 4–3 game had 12 away hits/0 walks, then passed exact import/reload roundtrip.
+- Normal preview UI: founded Coastal Otters Academy/Otters, played a 1–2 home game and a 4–3 away game with power/corners plans, reloaded and opened the saved second-game scorecard from the schedule. Read all nine innings as a list; summaries/lists fit 320/430px iframe widths without page overflow. This session did not repeat a full UI season or resets; prior checks below remain separate. Physical phone and browser file-picker imports remain untested.
+- Published verification: Pages run `46433696649` succeeded for `8f05fda290ce078b2120b3e0e03b1cf7f3c83b54`. Opened the existing live Mountains academy at Week 2, read all nine saved innings, then confirmed its archived 4–7 game displays contact/corners plans and 15 hits/7 walks versus 8 hits/4 walks after reload. Verified play URL: https://msw1734-lgtm.github.io/sports-academy/?v=8f05fda2 .
+- Next: sport-specific roster/recruiting depth. No new playable sport or actionable blocker occurred; do not repeat football/baseball milestone alerts.
 
 ## Playable programs
 
@@ -8,7 +17,7 @@ Basketball and football retain their separate seasons, coaches, recruits/tactics
 
 Prototype 1.9 now has a verified playable baseball program: three specialist coaches, weekly practice, batting/pitching plans, home/away games, nine-inning scoreboards, walk-offs/extras, an eight-game season, Year Two and archived inning scores. Its stats, RNG, record and history are independent. Campus funds are shared (50 per completed week, plus 25 for a win); Recovery Lodge adds baseball morale. Basketball/football bonuses retain their roles. Baseball recruiting and dedicated facility upgrades remain future development.
 
-## Commits this session
+## Baseball-opening commits
 
 - Resumable extras and score validation: `dd84754956c8a509c2520b0e1fb3728516ab17ce`; initial tests `23fa7db19ffec91a78d0c89baf7bc9a05dd3c794`.
 - Pitching-plan risk/reward: `c50bd44cd9437c03a1fb2f327a319492265aa868`.
@@ -32,10 +41,10 @@ Prototype 1.9 now has a verified playable baseball program: three specialist coa
 
 Baseball is a simplified management prototype: fixed hit-distance baserunning, other runners hold on double plays, no steals/bunts/substitutions. Attack the zone trades more strikeouts/fewer walks for home-run risk; corners reduces home runs/doubles but adds walks. At a safety limit a tie remains unfinished; Continue extra innings resumes its saved RNG. Validate saved inning events rather than trusting score summaries.
 
-Next: polish baseball feedback and inning-table usability, then add sport-specific roster/recruiting depth in focused changes. Preserve all three save programs. No current user decision or access blocker.
+Next: add sport-specific roster/recruiting depth in focused changes after the completed scorecard polish. Preserve all three save programs. No current user decision or access blocker.
 
 ## Earlier references / notification ledger
 
 Initial reference 1.7: `99d2fcb95e68a191ed26086fcce26514ffb38791`. Football milestone already notified November 29 (`7c2cd5505ec06a51778714a241d1a58c212cffbe`, archives `bf99737a644c58a8c26dcf11e85fe5bdbb6865a1`); do not repeat it. Previous session added planning feedback `229fb922b0ce57a9636401383cf0bc881abb2049` and isolated baseball foundation `7a42c5c66d381469a9c8ff6ecbcc28100b45bd44`.
 
-Baseball playable milestone **notified in this session’s completion response on November 30**, game commit `053059da1e9796dfe4b7c33b9c27cde27a8845fe`, verified URL https://msw1734-lgtm.github.io/sports-academy/?v=053059da . Do not repeat this milestone merely because later checks still find baseball playable. Routine progress belongs in the nightly report. Do not create/change schedules or claim work outside actual sessions.
+Baseball playable milestone **already notified on November 30**, game commit `053059da1e9796dfe4b7c33b9c27cde27a8845fe`, verified URL https://msw1734-lgtm.github.io/sports-academy/?v=053059da . Do not repeat this milestone merely because later checks still find baseball playable. Routine progress belongs in the nightly report. Do not create/change schedules or claim work outside actual sessions.
