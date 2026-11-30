@@ -74,25 +74,60 @@ const BaseballEngine = (() => {
     }
     return {...half,walkOff:false};
   }
-  function simulateGame(options) {
-    const away=team(options?.away),home=team(options?.home),random=generator(options?.seed);
-    const maxInnings=options.maxInnings??18;
-    if(!Number.isInteger(maxInnings)||maxInnings<9||maxInnings>99)throw new Error('Invalid baseball inning limit');
-    let awayRuns=0,homeRuns=0;const innings=[];
-    for(let inning=1;inning<=maxInnings;inning++) {
-      const top=halfInning(away,home,random);awayRuns+=top.runs;
-      // The leading home team does not bat in the bottom of the ninth (or later).
-      if(inning>=9 && homeRuns>awayRuns) {
-        innings.push({inning,top,bottom:null});break;
+  function validGame(game) {
+    try {
+      if(!game||game.version!==1||!Number.isInteger(game.seed)||game.seed<0||game.seed>4294967295||!Array.isArray(game.innings)||game.innings.length<9||game.innings.length>10000)return false;
+      let away=0,home=0;
+      function verifyHalf(actual,target=null) {
+        if(!actual||!Array.isArray(actual.events)||actual.events.length>1000||typeof actual.walkOff!=='boolean')return false;
+        let expected=emptyHalf();
+        for(let i=0;i<actual.events.length;i++) {
+          const event=actual.events[i];expected=plateAppearance(expected,event);
+          if(target!==null&&expected.runs>=target) {
+            if(i!==actual.events.length-1)return false;
+            if(event!=='homeRun')expected.runs=target;
+            expected.walkOff=true;
+          }
+        }
+        if(expected.walkOff!==true)expected.walkOff=false;
+        return expected.walkOff===actual.walkOff&&(expected.outs===3||expected.walkOff)&&
+          ['outs','runs','hits','walks','appearances'].every(k=>expected[k]===actual[k])&&
+          Array.isArray(actual.bases)&&expected.bases.every((b,i)=>b===actual.bases[i])&&actual.bases.length===3;
       }
-      const bottom=halfInning(home,away,random,inning>=9?awayRuns-homeRuns+1:null);homeRuns+=bottom.runs;
-      innings.push({inning,top,bottom});
-      if(inning>=9 && homeRuns!==awayRuns)break;
-    }
-    return {version:1,seed:random.seed(),awayRuns,homeRuns,innings,complete:awayRuns!==homeRuns,
-      winner:awayRuns===homeRuns?null:awayRuns>homeRuns?'away':'home'};
+      for(let i=0;i<game.innings.length;i++) {
+        const row=game.innings[i],last=i===game.innings.length-1;
+        if(!row||row.inning!==i+1||!verifyHalf(row.top)||row.top.walkOff)return false;
+        away+=row.top.runs;
+        if(i>=8&&home>away) {if(row.bottom!==null||!last)return false;}
+        else {if(!verifyHalf(row.bottom,i>=8?away-home+1:null))return false;home+=row.bottom.runs;}
+        if(i>=8&&!last&&home!==away)return false;
+      }
+      return game.awayRuns===away&&game.homeRuns===home&&game.complete===(away!==home)&&game.winner===(away===home?null:away>home?'away':'home');
+    } catch {return false;}
   }
-  // A tied game at the configured safety limit is incomplete, never a fabricated winner.
-  return Object.freeze({EVENTS,emptyHalf,validHalf,plateAppearance,simulateGame});
+  function runGame(away,home,random,maxInnings,previous=null) {
+    let awayRuns=previous?.awayRuns??0,homeRuns=previous?.homeRuns??0;
+    const innings=previous?JSON.parse(JSON.stringify(previous.innings)):[];
+    for(let inning=innings.length+1;inning<=maxInnings;inning++) {
+      const top=halfInning(away,home,random);awayRuns+=top.runs;
+      if(inning>=9&&homeRuns>awayRuns){innings.push({inning,top,bottom:null});break;}
+      const bottom=halfInning(home,away,random,inning>=9?awayRuns-homeRuns+1:null);homeRuns+=bottom.runs;
+      innings.push({inning,top,bottom});if(inning>=9&&homeRuns!==awayRuns)break;
+    }
+    return {version:1,seed:random.seed(),awayRuns,homeRuns,innings,complete:awayRuns!==homeRuns,winner:awayRuns===homeRuns?null:awayRuns>homeRuns?'away':'home'};
+  }
+  function simulateGame(options) {
+    const away=team(options?.away),home=team(options?.home),random=generator(options?.seed),max=options.maxInnings??18;
+    if(!Number.isInteger(max)||max<9||max>10000)throw new Error('Invalid baseball inning limit');
+    return runGame(away,home,random,max);
+  }
+  function continueGame(options) {
+    const previous=options?.previous;
+    if(!validGame(previous)||previous.complete)throw new Error('Baseball game is not awaiting extra innings');
+    const max=options.maxInnings??previous.innings.length+18;
+    if(!Number.isInteger(max)||max<=previous.innings.length||max>10000)throw new Error('Invalid baseball inning limit');
+    return runGame(team(options.away),team(options.home),generator(previous.seed),max,previous);
+  }
+  return Object.freeze({EVENTS,emptyHalf,validHalf,plateAppearance,simulateGame,continueGame,validGame});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=BaseballEngine;
