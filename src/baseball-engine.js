@@ -1,5 +1,5 @@
 'use strict';
-// Future expansion foundation. Not loaded by index.html and not a playable program yet.
+// Baseball scoring engine, shared by the browser program and regression tests.
 // Pure functions: no academy save, DOM, localStorage, campus funds or other sport RNG.
 const BaseballEngine = (() => {
   const EVENTS = Object.freeze(['walk','single','double','triple','homeRun','strikeout','out','doublePlay','sacFly']);
@@ -49,9 +49,9 @@ const BaseballEngine = (() => {
     const probabilities=[
       ['walk',clamp(.08+(corners?.03:0)-(attack?.02:0),.04,.16)],
       ['strikeout',clamp(.20+(fielding.pitching-batting.batting)*.001+(attack?.03:0)-(contact?.04:0)+(power?.025:0),.08,.40)],
-      ['homeRun',clamp(.025+(batting.power-fielding.pitching)*.0005+(power?.025:0)-(contact?.01:0),.005,.10)],
+      ['homeRun',clamp(.025+(batting.power-fielding.pitching)*.0005+(power?.025:0)-(contact?.01:0)+(attack?.015:0)-(corners?.015:0),.005,.10)],
       ['triple',.005],
-      ['double',clamp(.045+(batting.power-fielding.fielding)*.0003,.015,.08)],
+      ['double',clamp(.045+(batting.power-fielding.fielding)*.0003-(corners?.01:0),.015,.08)],
       ['single',clamp(.15+(batting.batting-fielding.pitching)*.001+(contact?.03:0)-(power?.025:0)+(batting.condition-75)*.0004,.05,.28)]
     ];
     const roll=random.next();let boundary=0;
