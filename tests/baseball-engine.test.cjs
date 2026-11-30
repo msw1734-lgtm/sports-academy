@@ -24,7 +24,7 @@ const seen={extra:false,skip:false,walkOff:false,walkOffHomer:false,incomplete:f
 let games=0;
 for(const battingPlan of ['balanced','contact','power'])for(const pitchingPlan of ['balanced','attack','corners'])for(let seed=0;seed<100;seed++)check(()=>{
  const options={seed,away:{...ratings,battingPlan,pitchingPlan},home:{...ratings,battingPlan:'contact',pitchingPlan:'corners'}};const original=JSON.stringify(options),g=engine.simulateGame(options);games++;
- assert.equal(JSON.stringify(options),original);assert.deepEqual(engine.simulateGame(options),g);assert.equal(g.innings.length>=9,true);assert.equal(g.innings.length<=18,true);
+ assert.equal(JSON.stringify(options),original);assert.deepEqual(engine.simulateGame(options),g);assert.equal(engine.validGame(g),true);assert.equal(g.innings.length>=9,true);assert.equal(g.innings.length<=18,true);
  let a=0,h=0;for(let i=0;i<g.innings.length;i++){
   const row=g.innings[i];assert.equal(row.inning,i+1);assert.equal(row.top.outs,3);assert.equal(row.top.walkOff,false);a+=row.top.runs;
   for(const half of [row.top,row.bottom].filter(Boolean)){assert.equal(engine.validHalf(half),true);assert.equal(half.hits,half.events.filter(e=>['single','double','triple','homeRun'].includes(e)).length);assert.equal(half.walks,half.events.filter(e=>e==='walk').length)}
@@ -38,7 +38,10 @@ for(const battingPlan of ['balanced','contact','power'])for(const pitchingPlan o
  const nine=engine.simulateGame({...options,maxInnings:9});if(nine.awayRuns===nine.homeRuns){seen.incomplete=true;assert.equal(nine.complete,false);assert.equal(nine.winner,null);assert.equal(nine.innings.length,9)}
 });
 check(()=>assert.deepEqual(seen,{extra:true,skip:true,walkOff:true,walkOffHomer:true,incomplete:true}));
-for(const patch of [{seed:-1},{seed:4294967296},{seed:1.5},{maxInnings:8},{maxInnings:100},{away:{...ratings,power:NaN}},{home:{...ratings,pitching:101}},{away:{...ratings,battingPlan:'magic'}}])check(()=>assert.throws(()=>engine.simulateGame({seed:1,away:ratings,home:ratings,...patch})));
+for(const patch of [{seed:-1},{seed:4294967296},{seed:1.5},{maxInnings:8},{maxInnings:10001},{away:{...ratings,power:NaN}},{home:{...ratings,pitching:101}},{away:{...ratings,battingPlan:'magic'}}])check(()=>assert.throws(()=>engine.simulateGame({seed:1,away:ratings,home:ratings,...patch})));
+// Extra innings resume from the saved RNG without replaying or changing earlier innings.
+check(()=>{let tie;for(let seed=0;seed<100;seed++){const g=engine.simulateGame({seed,away:ratings,home:ratings,maxInnings:9});if(!g.complete){tie={g,seed};break}}assert.ok(tie);const before=JSON.stringify(tie.g),continued=engine.continueGame({away:ratings,home:ratings,previous:tie.g,maxInnings:27});assert.equal(JSON.stringify(tie.g),before);assert.deepEqual(continued,engine.simulateGame({seed:tie.seed,away:ratings,home:ratings,maxInnings:27}));assert.equal(engine.validGame(tie.g),true);assert.equal(engine.validGame(continued),true);assert.deepEqual(continued.innings.slice(0,9),tie.g.innings);assert.throws(()=>engine.continueGame({away:ratings,home:ratings,previous:continued}))});
+check(()=>{const g=engine.simulateGame({seed:42,away:ratings,home:ratings});assert.equal(engine.validGame(g),true);for(const mutate of [x=>x.homeRuns++,x=>x.winner='magic',x=>x.innings[0].top.runs++,x=>x.innings[0].top.events.push('homeRun'),x=>x.innings[0].bottom=null,x=>x.seed=-1]){const bad=JSON.parse(JSON.stringify(g));mutate(bad);assert.equal(engine.validGame(bad),false)}});
 // The foundation is intentionally not a playable sport or a dependency of existing saves.
 check(()=>{const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.ok(!index.includes('src/baseball-engine.js'));assert.match(index,/Baseball · Future expansion/);assert.match(index,/Baseball Diamond/)});
 console.log(`${checks} baseball foundation checks passed; ${games} deterministic games, every base/out/event combination, walk-off/extra/skipped innings, tie limits and invalid inputs. Baseball remains future expansion.`);
