@@ -2,6 +2,17 @@
 
 Updated November 29, 2026 (America/Chicago). Work below happened during this development session, not continuously between sessions.
 
+## Latest development session — November 29, late evening
+
+Started from fresh main `3b9b19b5d21442f3d143ff8e6df15cad86bfd371`; repository root still has no AGENTS.md. The prior football notification remains recorded below; this session adds no newly playable sport and needs no user decision.
+
+- Football planning polish: `229fb922b0ce57a9636401383cf0bc881abb2049`. Coach bonuses remain visible after hiring; coach selection has an accessible pressed state; game planning displays the exact effective attack/defense and current condition. The display and simulation share one calculation. Practice history now uses readable drill names.
+- Football feedback tests: `471e868b23c08e8bf37ce8181ad22762b051c612`. `node tests/football.test.cjs` passed **1,551 checks**. An additional 27 complete seasons compared against the preceding game code produced identical simulation/state apart from the intended practice-log wording.
+- UI validation: founded Desert Trail Academy/Roadrunners with Mara Bennett, hired Owen Hale for football, trained rushing (+6), changed plans and saw attack/defense change from 73.3/64.0 to 64.3/54.0. Reload preserved the plan/ratings. Played a 38–24 win, advanced/funded the next week and switched back to intact basketball. Planning pages had no horizontal overflow at 320/430px iframe widths. Published Mountains/Caleb Stone program displayed 58.3 attack and 97.0 defense after defensive training/box plan and kept it through reload. Physical phone and file-picker import remain untested; prior save/import/reset coverage is retained below.
+- Baseball scoring foundation: `7a42c5c66d381469a9c8ff6ecbcc28100b45bd44`, with tests at `a39da4198ba5a77ccdc11207492667445ee77883`. New `src/baseball-engine.js` is a pure, isolated module **not loaded by index.html**. It implements bases/outs, walks, hits, force double plays, sacrifice flies, seeded plate appearances, nine-inning games, skipped final home halves, walk-offs and extra innings. Batting/pitching plans affect probabilities. It never reads/writes academy storage, campus funds or another sport's RNG.
+- `node tests/baseball-engine.test.cjs` passed **1,136 checks**, including 900 deterministic games, all occupancy/out/event combinations with runner conservation, input immutability, score totals, walk-off homers/non-homers, skipped innings, extras and invalid input rejection. A tie at the configured inning safety limit is explicitly incomplete with no winner; season integration must handle continuation before advancing or granting funds. Prototype baserunning advances each runner exactly the hit distance; double-play runners other than first hold. This is script-tested engine work, **not UI-tested baseball or a playable season**.
+- GitHub Pages successfully deployed football polish (run `46361754770`). Verified play link: https://msw1734-lgtm.github.io/sports-academy/?v=229fb922 . Baseball remains labeled **Future expansion** in navigation and campus. No new sport notification was sent.
+
 ## Current scope and commits
 
 - Started from current main / prototype 1.7: `99d2fcb95e68a191ed26086fcce26514ffb38791`. No repository instructions or previous checkpoint were present. This reference was extended, not overwritten from an old branch.
@@ -31,7 +42,7 @@ Baseball is still **Future expansion**, not playable. Football recruiting is exp
 
 ## Next step and limits
 
-Finish a small football polish pass, then build baseball as an independent sport-specific season loop using the established save isolation. Keep baseball labeled future until its switching, complete season, save/export/import/reload/reset and UI checks pass. No actionable user decision or access blocker is currently needed. Keep using existing GitHub Pages hosting. Freshly fetch each file SHA before any write; do not overwrite concurrent changes.
+Next: integrate the baseball engine into an independent saved program with its own coach/training, inning scoreboard, game plans, eight-game season and returning-year archives. Resolve/continue tied safety-limit games without inventing results. Keep the UI locked as future expansion until normal sport switching, season completion, save/export/import/reload/reset, phone layouts and compatibility checks pass. Do not migrate hosting or mix baseball state into basketball/football. No actionable user decision or access blocker is currently needed. Freshly fetch each file SHA before any write; do not overwrite concurrent changes.
 
 ## Milestone notification ledger
 
