@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101f35"><title>Sports Academy 1.4 — Recruiting Commitments</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101f35"><title>Sports Academy 1.5 — Recruiting Board</title><style>
 :root{font-family:system-ui,-apple-system,sans-serif;color:#edf2fb;background:#0b1728}*{box-sizing:border-box}body{margin:0}main{overflow-wrap:anywhere;max-width:760px;margin:auto;padding:22px 16px 90px}.eyebrow{font-size:11px;letter-spacing:.13em;color:#e8bf62;font-weight:800;text-transform:uppercase}h1,h2,p,strong,.small{overflow-wrap:anywhere}h1{font-size:clamp(29px,7vw,46px);line-height:1.08;margin:10px 0}h2{margin:6px 0 12px;font-size:24px}p{color:#c6d2e0;line-height:1.6}.panel{background:#16283f;border:1px solid #30445e;border-radius:18px;padding:20px;margin:14px 0}.hero{padding:45px 20px;text-align:center;background:radial-gradient(ellipse at 50% 100%,#396584,#101f35 70%);border-radius:20px;border:1px solid #56738b}.tree{font-size:65px}.muted{color:#a7b9cc}.small{font-size:13px}button,input,select{font:inherit}button{max-width:100%;border:0;border-radius:11px;background:#e4b95b;color:#142238;padding:12px 15px;font-weight:800;cursor:pointer;margin:5px 5px 5px 0}button.secondary{background:#304964;color:white}button:disabled{opacity:.5;cursor:not-allowed}input,select{width:100%;background:#0d1e32;color:#fff;border:1px solid #60728b;border-radius:10px;padding:12px;margin:6px 0 15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{background:#203a55;color:white;text-align:left;min-height:75px}.choice.selected{outline:2px solid #e4b95b}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#203a55;padding:13px;border-radius:12px;text-align:center}.stat b{font-size:24px;display:block;color:#e4b95b}.log{border-left:2px solid #bd9552;padding:3px 0 9px 13px;margin:12px 0}.log b{color:#fff}.nav{display:flex;flex-wrap:wrap;gap:5px}.nav button{font-size:12px}.tag{display:inline-block;border:1px solid #60728b;border-radius:40px;padding:5px 10px;margin:3px;font-size:12px}.success{color:#9ce0b8}.warning{color:#f0cd82}@media(max-width:410px){.stats{grid-template-columns:repeat(2,1fr)}}
 
 .region-view { margin: 18px 0; overflow: hidden; border: 1px solid #60728b; border-radius: 18px; background: #14283d; }
@@ -36,7 +36,7 @@
 
 
 .campus-tabs { display: flex; gap: 8px; margin: 16px 0; }
-.campus-tabs button { flex: 1; }
+.campus-tabs button { flex: 1; min-width: 0; padding: 12px 7px; font-size: 14px; }
 .campus-tabs button[aria-pressed="true"] { background: #e4b95b; color: #142238; }
 .campus-wallet { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .campus-wallet strong { font-size: 28px; color: #f0cd82; white-space: nowrap; }
@@ -63,7 +63,7 @@
 
  .season-records{list-style:none;margin:0;padding:0}.season-records li{padding:12px 0;border-top:1px solid #34475b}.season-records strong,.season-records span{display:block}.season-records span{color:#c6d2e0;margin-top:4px;overflow-wrap:anywhere}
 </style></head><body><main id="app"></main><script>
-'use strict';const KEY='sports-academy-1-2-save';const lands=['🏔️ The Mountains','🌊 The Oceanside','🏜️ The Desert','🌲 The Forest','🌾 The Plains','❄️ The Frozen North'];const foes=['Stonebridge','Crownspire','Pinehaven','Red Valley','Northgate','Summit Prep','Stonebridge','Summit Invitational'];const defaultState=()=>({stage:'intro',step:0,year:1,seasonResults:[],academy:'Summit Valley Academy',mascot:'Eagles',land:'🌊 The Oceanside',colors:'Navy & Gold',coach:'Eli Navarro',philosophy:'Development',week:1,phase:0,w:0,l:0,development:62,morale:60,coachTrust:60,isaiah:50,darius:55,malik:25,malikStatus:'prospect',malikEntryYear:0,malikTrust:50,promise:false,promiseKept:false,mentor:false,seed:1734,history:[],last:null,completed:false});
+'use strict';const KEY='sports-academy-1-2-save';const lands=['🏔️ The Mountains','🌊 The Oceanside','🏜️ The Desert','🌲 The Forest','🌾 The Plains','❄️ The Frozen North'];const foes=['Stonebridge','Crownspire','Pinehaven','Red Valley','Northgate','Summit Prep','Stonebridge','Summit Invitational'];const defaultState=()=>({stage:'intro',step:0,year:1,seasonResults:[],academy:'Summit Valley Academy',mascot:'Eagles',land:'🌊 The Oceanside',colors:'Navy & Gold',coach:'Eli Navarro',philosophy:'Development',week:1,phase:0,w:0,l:0,development:62,morale:60,coachTrust:60,isaiah:50,darius:55,malik:25,recruits:{nolan:{interest:25,status:'prospect',entryYear:0},theo:{interest:20,status:'prospect',entryYear:0}},malikStatus:'prospect',malikEntryYear:0,malikTrust:50,promise:false,promiseKept:false,mentor:false,seed:1734,history:[],last:null,completed:false});
 function readSave(value) {
   const invalid = () => { throw new Error('Invalid academy save'); };
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
@@ -84,6 +84,15 @@ function readSave(value) {
       (next.malikStatus === 'prospect' && next.malikEntryYear !== 0) ||
       (next.malikStatus === 'committed' && next.malikEntryYear !== next.year + 1) ||
       (next.malikStatus === 'enrolled' && (next.malikEntryYear < 1 || next.malikEntryYear > next.year))) invalid();
+  if (!next.recruits || typeof next.recruits !== 'object' || Array.isArray(next.recruits)) invalid();
+  for (const id of ['nolan','theo']) {
+    const recruit = next.recruits[id];
+    if (!recruit || !Number.isInteger(recruit.interest) || recruit.interest < 0 || recruit.interest > 100 ||
+        !['prospect','committed','enrolled'].includes(recruit.status) || !Number.isSafeInteger(recruit.entryYear) ||
+        (recruit.status === 'prospect' && recruit.entryYear !== 0) ||
+        (recruit.status === 'committed' && recruit.entryYear !== next.year + 1) ||
+        (recruit.status === 'enrolled' && (recruit.entryYear < 1 || recruit.entryYear > next.year))) invalid();
+  }
   const years = new Set();
   for (const result of next.seasonResults) {
     if (!result || !Number.isSafeInteger(result.year) || result.year < 1 || result.year > next.year ||
@@ -212,6 +221,7 @@ function applyCoachEffect(kind) {
 
 
 let campusOpen = false;
+let recruitingOpen = false;
 let selectedFacility = 'court';
 let campusFeedback = '';
 const facilities = {
@@ -233,6 +243,7 @@ function upgradeCost(id) {
 }
 function openCampus(open) {
   campusOpen = open;
+  recruitingOpen = false;
   campusFeedback = '';
   render();
 }
@@ -263,6 +274,7 @@ function upgradeFacility(id) {
   render();
 }
 function applyFacilityEffect(kind) {
+  if (kind === 'mentor') s.development += recruitBonus().mentoring;
   if (['train', 'mentor'].includes(kind)) {
     s.development += Math.max(0, facilityLevel('court') - 1);
   }
@@ -272,8 +284,9 @@ function applyFacilityEffect(kind) {
 }
 function campusTabs() {
   return `<nav class="campus-tabs" aria-label="Academy views">
-    <button class="secondary" aria-pressed="${!campusOpen}" onclick="openCampus(false)">${s.stage === 'complete' ? 'Season Review' : 'Season'}</button>
+    <button class="secondary" aria-pressed="${!campusOpen && !recruitingOpen}" onclick="openCampus(false)">${s.stage === 'complete' ? 'Season Review' : 'Season'}</button>
     <button class="secondary" aria-pressed="${campusOpen}" onclick="openCampus(true)">Campus</button>
+    <button class="secondary" aria-pressed="${recruitingOpen}" onclick="openRecruiting()">Recruiting</button>
   </nav>`;
 }
 function campusScreen() {
@@ -300,6 +313,94 @@ function campusScreen() {
 }
 
 
+
+const recruitProfiles = {
+  nolan: {name:'Nolan Price', role:'Wing Defender', potential:88, benefit:'+1 team strength and +1 morale recovery after every game.'},
+  theo: {name:'Theo Grant', role:'Forward', potential:90, benefit:'+1 team strength and +1 development when mentoring teammates.'}
+};
+function recruitBonus() {
+  return {
+    strength: Object.keys(recruitProfiles).filter(id => s.recruits[id].status === 'enrolled').length,
+    recovery: s.recruits.nolan.status === 'enrolled' ? 1 : 0,
+    mentoring: s.recruits.theo.status === 'enrolled' ? 1 : 0
+  };
+}
+function openRecruiting() {
+  if (!['season','complete'].includes(s.stage)) return;
+  campusOpen = false;
+  recruitingOpen = true;
+  render();
+}
+function focusRecruitingFeedback() {
+  if (recruitingOpen) document.querySelector('#recruit-feedback')?.focus();
+}
+function recruitingDecisionOpen() {
+  return s.stage === 'season' && s.phase === 3;
+}
+function canOfferRecruit(id) {
+  return Object.hasOwn(recruitProfiles,id) && s.recruits[id].status === 'prospect' &&
+    s.recruits[id].interest >= 70 && (s.stage === 'complete' || recruitingDecisionOpen());
+}
+function visitRecruit(id) {
+  if (!Object.hasOwn(recruitProfiles,id) || !recruitingDecisionOpen() || s.recruits[id].status !== 'prospect') return;
+  const recruit = s.recruits[id];
+  const before = recruit.interest;
+  recruit.interest = Math.min(100, before + 15 + coachProfile().recruitingBonus + facilityLevel('recruiting') * 2);
+  remember('Recruiting Visit', recruitProfiles[id].name + ' visited ' + s.academy + '. Interest rose by ' + (recruit.interest-before) + ' to ' + recruit.interest + '%.');
+  s.phase = 4;
+  save();
+  render();
+  focusRecruitingFeedback();
+}
+function offerRecruit(id) {
+  if (!canOfferRecruit(id)) return;
+  const recruit = s.recruits[id];
+  recruit.status = 'committed';
+  recruit.entryYear = s.year + 1;
+  remember('Recruit Commits', recruitProfiles[id].name + ' accepted a place at ' + s.academy + ' and joins in ' + yearTitle(recruit.entryYear) + '.');
+  if (s.stage === 'season') s.phase = 4;
+  save();
+  render();
+  focusRecruitingFeedback();
+}
+function recruitCard(id) {
+  const profile = recruitProfiles[id];
+  const recruit = s.recruits[id];
+  const prospect = recruit.status === 'prospect';
+  return '<section class="panel" aria-label="' + profile.name + '"><h2>' + profile.name + '</h2><p>' + profile.role + ' · Potential ' + profile.potential +
+    '</p><p>' + profile.benefit + '</p><div class="tag">' +
+    (prospect ? 'Interest ' + recruit.interest + '% / 70% needed' : recruit.status === 'committed' ?
+      'Committed · Joins ' + esc(yearTitle(recruit.entryYear)) : 'Enrolled · ' + esc(yearTitle(recruit.entryYear))) + '</div>' +
+    (prospect ? '<p class="small">Visit to build interest. Offer a place at 70% to bring him in next season. Perks start when he enrolls.</p>' +
+      '<button data-recruit="' + id + '" onclick="visitRecruit(this.dataset.recruit)" ' + (recruitingDecisionOpen() ? '' : 'disabled') +
+      '>Visit ' + profile.name + ' (+15 interest)</button><button class="secondary" data-recruit="' + id +
+      '" onclick="offerRecruit(this.dataset.recruit)" ' + (canOfferRecruit(id) ? '' : 'disabled') + '>Offer ' + profile.name + ' a place</button>' : '') + '</section>';
+}
+function recruitingBoard() {
+  let timing = 'Play this week’s game to unlock a recruiting decision.';
+  if (s.stage === 'complete') timing = 'You can make eligible offers now. Visits resume after next season’s games.';
+  else if (s.phase === 3) timing = 'Choose one recruiting action, or return to Season for your other staff decisions.';
+  else if (s.phase === 4) timing = 'Your staff decision is complete. Return to Season to advance the week.';
+  const lastDecision = s.history.find(entry => (entry.year ?? 1) === s.year && entry.week === s.week &&
+    ['Recruiting Visit','Recruit Commits','Malik Commits','Campus Visit','Promise Kept','A Recruiting Promise','Promise Delayed'].includes(entry.title));
+  if (s.phase === 4 && lastDecision) timing = lastDecision.detail + ' ' + timing;
+  let malikActions = '';
+  if (recruitingDecisionOpen() && s.malikStatus === 'prospect') {
+    malikActions = s.promiseKept ? '<button onclick="choice(\'visit\')">Host a campus visit (+10 interest)</button>' :
+      s.promise ? '<button onclick="choice(\'fulfill\')">Fulfill Malik’s promise</button><button class="secondary" onclick="choice(\'delay\')">Delay the promise</button>' :
+      '<button onclick="choice(\'promise\')">Promise Malik a development pathway</button>';
+  }
+  return '<div class="eyebrow">Build your roster</div><h1>Recruiting Board</h1><p class="small">' + esc(s.academy) + ' · ' + esc(yearTitle()) + ' · Week ' + s.week + '</p><p>Visits and in-season offers use your weekly postgame staff decision. Jonah Reed adds +5 visit interest; each Recruiting Office level adds +2.</p><p id="recruit-feedback" role="status" tabindex="-1">' +
+    esc(timing) + '</p>' + recruitingView(true) + malikActions + Object.keys(recruitProfiles).map(recruitCard).join('') +
+    '<button onclick="openCampus(false)">' + (s.stage === 'complete' ? 'Return to Season Review' : 'Return to Season') + '</button>';
+}
+function rosterBonusView() {
+  const active = Object.keys(recruitProfiles).filter(id => s.recruits[id].status === 'enrolled');
+  if (!active.length) return '';
+  return '<section class="panel" aria-label="Roster boosts"><h2>Roster Boosts</h2>' + active.map(id =>
+    '<p><strong>' + recruitProfiles[id].name + '</strong> · ' + recruitProfiles[id].benefit + '</p>').join('') + '</section>';
+}
+
 function canSignMalik() {
   return s.malikStatus === 'prospect' && s.malik >= 70 && s.promiseKept &&
     (s.stage === 'complete' || (s.stage === 'season' && s.phase === 3));
@@ -312,6 +413,7 @@ function signMalik() {
   if (s.stage === 'season') s.phase = 4;
   save();
   render();
+  focusRecruitingFeedback();
 }
 function recruitStatusText() {
   if (s.malikStatus === 'committed') return 'Malik has committed and joins in ' + yearTitle(s.malikEntryYear) + '.';
@@ -319,14 +421,14 @@ function recruitStatusText() {
   return s.promiseKept ? (s.malik >= 70 ? 'Malik is ready for an offer and will join next season if you sign him.' : 'Your promise is fulfilled. Build interest to 70% to offer Malik a place.') :
     s.promise ? 'Malik is waiting for you to fulfill your development promise.' : 'Make and fulfill a development promise to earn Malik’s trust.';
 }
-function recruitingView() {
+function recruitingView(onBoard = false) {
   return '<section class="panel" aria-label="Recruiting"><h2>' + (s.malikStatus === 'enrolled' ? 'Roster Addition' : 'Recruiting') +
     '</h2><p>Malik Carter · Point Guard · Potential 94</p><p>' + esc(recruitStatusText()) + '</p>' +
     (s.malikStatus === 'prospect' ? '<div class="tag">Interest ' + s.malik + '% / 70% needed</div><div class="tag">' +
       (s.promiseKept ? 'Promise fulfilled' : s.promise ? 'Promise outstanding' : 'No promise made') +
       '</div><p class="small">A place requires at least 70% interest and a fulfilled promise. Campus visits use your weekly staff decision; Jonah Reed and the Recruiting Office improve interest gains.</p>' +
-      (s.stage === 'complete' ? '<button onclick="signMalik()" ' + (canSignMalik() ? '' : 'disabled') +
-        '>Offer Malik a place</button><p class="small">' + (canSignMalik() ? 'Offer a place now to bring Malik in next season.' : 'Continue recruiting during next season’s postgame decisions to meet the requirements.') + '</p>' : '') :
+      (s.stage === 'complete' || onBoard ? '<button onclick="signMalik()" ' + (canSignMalik() ? '' : 'disabled') +
+        '>Offer Malik a place</button><p class="small">' + (canSignMalik() ? 'Offer a place now to bring Malik in next season.' : 'Use postgame recruiting decisions to meet the requirements, then offer a place during postgame or season review.') + '</p>' : '') :
       '<div class="tag">' + (s.malikStatus === 'committed' ? 'Committed · ' + esc(yearTitle(s.malikEntryYear)) :
         'Enrolled · ' + esc(yearTitle(s.malikEntryYear)) + ' · Trust ' + s.malikTrust) + '</div>') + '</section>';
 }
@@ -351,12 +453,12 @@ if (kind === 'developMalik') {
   s.malikTrust += 8;
   remember('Malik’s Development', 'Individual work strengthened Malik’s trust by 8.');
 }
-if(kind==='isaiah'){s.isaiah+=9;s.coachTrust+=2;remember('A Freshman Heard','The director gave Isaiah Cole a voice in the program.')}if(kind==='darius'){s.darius+=9;s.morale+=3;remember('Veteran Leadership','Darius Kent was entrusted with leading the locker room.')}if(kind==='mentor'){s.mentor=true;s.development+=5;s.isaiah+=3;s.darius+=3;remember('Mentorship Begins','Darius helped Isaiah in practice.')}if(kind==='train'){s.development+=7;s.morale-=3;remember('Demanding Practices','Intensive training accelerated development but strained morale.')}if(kind==='promise'){s.promise=true;s.malik=Math.min(100,s.malik+15);remember('A Recruiting Promise','Malik Carter was promised an individual development pathway.')}if(kind==='roster'){s.development+=3;s.coachTrust+=3;remember('The Film Room','Coaches focused on the current roster.')}if(kind==='fulfill'){s.promiseKept=true;s.malik=Math.min(100,s.malik+22);s.coachTrust+=4;remember('Promise Kept','The staff showed Malik a concrete development plan.')}if(kind==='delay'){s.malik=Math.max(0,s.malik-12);s.development+=3;remember('Promise Delayed','Malik questioned the academy’s commitment.')}applyCoachEffect(kind);applyRegionEffect(kind);applyFacilityEffect(kind);s.phase++;save();render()}function game(who){
+if(kind==='isaiah'){s.isaiah+=9;s.coachTrust+=2;remember('A Freshman Heard','The director gave Isaiah Cole a voice in the program.')}if(kind==='darius'){s.darius+=9;s.morale+=3;remember('Veteran Leadership','Darius Kent was entrusted with leading the locker room.')}if(kind==='mentor'){s.mentor=true;s.development+=5;s.isaiah+=3;s.darius+=3;remember('Mentorship Begins','Darius helped Isaiah in practice.')}if(kind==='train'){s.development+=7;s.morale-=3;remember('Demanding Practices','Intensive training accelerated development but strained morale.')}if(kind==='promise'){s.promise=true;s.malik=Math.min(100,s.malik+15);remember('A Recruiting Promise','Malik Carter was promised an individual development pathway.')}if(kind==='roster'){s.development+=3;s.coachTrust+=3;remember('The Film Room','Coaches focused on the current roster.')}if(kind==='fulfill'){s.promiseKept=true;s.malik=Math.min(100,s.malik+22);s.coachTrust+=4;remember('Promise Kept','The staff showed Malik a concrete development plan.')}if(kind==='delay'){s.malik=Math.max(0,s.malik-12);s.development+=3;remember('Promise Delayed','Malik questioned the academy’s commitment.')}applyCoachEffect(kind);applyRegionEffect(kind);applyFacilityEffect(kind);s.phase++;save();render();focusRecruitingFeedback()}function game(who){
 if (s.stage !== 'season' || s.phase !== 2 || !['isaiah','darius','malik'].includes(who) ||
     (who === 'malik' && s.malikStatus !== 'enrolled')) return;
 const leaderTrust = who === 'malik' ? s.malikTrust : who === 'isaiah' ? s.isaiah : s.darius;
 const leaderName = who === 'malik' ? 'Malik' : who === 'isaiah' ? 'Isaiah' : 'Darius';
-const strength=s.development+s.morale*.12+s.coachTrust*.08+leaderTrust*.06+coachProfile().gameBonus+(s.malikStatus==='enrolled'?3:0);const difficulty=79+(s.week%3)*3+Math.min(20,(s.year-1)*4);let margin=Math.max(-15,Math.min(15,Math.round(strength-difficulty+(rnd()-.5)*22)));const win=margin>=0;const us=60+Math.floor(rnd()*24);const them=us+(win?-Math.max(1,margin):Math.max(1,-margin));s.last={us,them,win,who,foe:foes[s.week-1]};if(win)s.w++;else s.l++;s.morale=Math.max(0,Math.min(100,s.morale+(win?5:-4+regionProfile().lossRecovery)+facilityLevel('recovery')));if(who==='malik')s.malikTrust+=5;else if(who==='isaiah')s.isaiah+=5;else s.darius+=5;remember(win?`${s.mascot} Win`:'A Lesson in Defeat',`${s.academy} ${win?'defeated':'fell to'} ${s.last.foe}, ${us}–${them}. ${leaderName} was trusted in the key moments.`);if(!win&&regionProfile().lossRecovery){remember('Desert Resilience','Desert resilience reduced the morale loss after defeat to 2.')}s.phase=3;save();render()}
+const strength=s.development+s.morale*.12+s.coachTrust*.08+leaderTrust*.06+coachProfile().gameBonus+(s.malikStatus==='enrolled'?3:0)+recruitBonus().strength;const difficulty=79+(s.week%3)*3+Math.min(20,(s.year-1)*4);let margin=Math.max(-15,Math.min(15,Math.round(strength-difficulty+(rnd()-.5)*22)));const win=margin>=0;const us=60+Math.floor(rnd()*24);const them=us+(win?-Math.max(1,margin):Math.max(1,-margin));s.last={us,them,win,who,foe:foes[s.week-1]};if(win)s.w++;else s.l++;s.morale=Math.max(0,Math.min(100,s.morale+(win?5:-4+regionProfile().lossRecovery)+facilityLevel('recovery')+recruitBonus().recovery));if(who==='malik')s.malikTrust+=5;else if(who==='isaiah')s.isaiah+=5;else s.darius+=5;remember(win?`${s.mascot} Win`:'A Lesson in Defeat',`${s.academy} ${win?'defeated':'fell to'} ${s.last.foe}, ${us}–${them}. ${leaderName} was trusted in the key moments.`);if(!win&&regionProfile().lossRecovery){remember('Desert Resilience','Desert resilience reduced the morale loss after defeat to 2.')}s.phase=3;save();render()}
 function yearTitle(year = s.year) {
   return year === 1 ? 'Year One' : year === 2 ? 'Year Two' : 'Year ' + year;
 }
@@ -383,7 +485,14 @@ function beginNextSeason() {
     s.malikStatus = 'enrolled';
     remember('Malik Arrives', 'Malik Carter joined ' + s.academy + '. He adds +3 team strength and can lead the offense.');
   }
+  for (const [id,recruit] of Object.entries(s.recruits)) {
+    if (Object.hasOwn(recruitProfiles,id) && recruit.status === 'committed' && s.year >= recruit.entryYear) {
+      recruit.status = 'enrolled';
+      remember('Recruit Arrives', recruitProfiles[id].name + ' joined ' + s.academy + '. ' + recruitProfiles[id].benefit);
+    }
+  }
   campusOpen = false;
+  recruitingOpen = false;
   campusFeedback = '';
   remember('A New Season', yearTitle() + ' begins. The campus, funds, coach, relationships and recruiting promises carry forward; the record, development and morale begin a fresh preseason.');
   save();
@@ -396,7 +505,7 @@ function seasonRecordsView() {
       '</strong><span>' + esc(result.academy) + ' · ' + esc(result.mascot) + '</span></li>').join('') + '</ol></section>';
 }
 
-function advance(){if(s.phase!==4||s.completed)return;ensureCampus();const grant=50+(s.last?.win?25:0);s.campus.funds+=grant;remember('Campus Funding',`${grant} campus funds earned after week ${s.week}.`);if(s.week===8){recordSeason();s.completed=true;s.stage='complete'}else{s.week++;s.phase=0;s.last=null}save();render()}function season(){const panel=[`<h2>Leadership Meeting</h2><p>${esc(s.coach)} wants to settle the tension between freshman Isaiah Cole and veteran Darius Kent.</p><button onclick="choice('isaiah')">Listen to Isaiah (+trust)</button><button class="secondary" onclick="choice('darius')">Back Darius (+trust)</button>`,`<h2>Development Day</h2><p>Allocate limited staff time. ${s.mentor?'Your mentoring program is already taking shape.':''}</p><button onclick="choice('mentor')">Pair Darius with Isaiah</button><button class="secondary" onclick="choice('train')">Intensive team training</button>`,`<h2>Game Day: ${foes[s.week-1]}</h2><p>Choose who leads the offense in the decisive moments. The simulation considers development, morale, coach trust, and player trust. ${esc(coachProfile().description)}. ${s.year>1?'Returning-season opponents gain '+Math.min(20,(s.year-1)*4)+' strength.':''}</p><button onclick="game('isaiah')">Trust Isaiah</button><button class="secondary" onclick="game('darius')">Trust Darius</button>${s.malikStatus==='enrolled'?`<button class="secondary" onclick="game('malik')">Trust Malik</button><p class="small">Malik adds +3 team strength. Malik trust: ${s.malikTrust}.</p>`:''}`,`<h2>${s.last?.win?'Victory!':'A Tough Loss'}</h2><h1>${s.last?.us} – ${s.last?.them}</h1><p>${esc(s.academy)} (${esc(s.mascot)}) vs. ${s.last?.foe}. ${esc(recruitStatusText())}</p>${postgameChoices()}`,`<h2>Academy Times</h2><p>${esc(s.history[0]?.detail||'A new week begins.')}</p><p>${esc(recruitStatusText())}</p><button onclick="advance()">${s.week===8?'Complete '+yearTitle():'Advance to Next Week →'}</button>`];return `<div class="eyebrow">${yearTitle()} · Week ${s.week} / 8 · ${['Leadership','Development','Game Day','Consequences','Academy Times'][s.phase]}</div><h1>${esc(s.academy)}</h1><p>${esc(s.land)} · ${esc(s.mascot)} · ${esc(s.colors)} · Coach ${esc(s.coach)}</p><p class="small">${esc(coachProfile().description)}</p>${regionView()}<div class="stats"><div class="stat"><b>${s.w}–${s.l}</b>Record</div><div class="stat"><b>${s.development}</b>Development</div><div class="stat"><b>${s.morale}</b>Morale</div><div class="stat"><b>${s.coachTrust}</b>Coach trust</div><div class="stat"><b>${s.isaiah}</b>Isaiah trust</div><div class="stat"><b>${s.darius}</b>Darius trust</div></div><div class="panel">${panel[s.phase]}</div>${recruitingView()}${seasonRecordsView()}${historyView()}` }function historyView(){return `<div class="panel"><h2>History Ledger</h2>${s.history.slice(0,25).map(e=>`<div class="log"><span class="eyebrow">${yearTitle(e.year??1)} · Week ${e.week}</span><br><b>${esc(e.title)}</b><p class="small">${esc(e.detail)}</p></div>`).join('')}</div>`}function complete(){return `<div class="hero"><div class="tree">🌳</div><div class="eyebrow">${yearTitle()} complete</div><h1>${esc(s.academy)} Has a History</h1><p>${esc(s.mascot)}</p><h2>${s.w}–${s.l}</h2><p>Eight games and a season of choices. Your academy’s story continues.</p><p class="small">Next season keeps your campus, funds, coach, relationships and recruiting promises. Your record resets to 0–0; development and morale return to your philosophy’s preseason levels. Opponents grow stronger. Committed recruits join the roster.</p><button onclick="beginNextSeason()">Begin ${yearTitle(s.year+1)} →</button><button class="secondary" onclick="download()">Export Developer Save (JSON)</button><button class="secondary" onclick="restart()">Found a New Academy</button></div>${recruitingView()}${seasonRecordsView()}${historyView()}`}function download(){const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sports-academy-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function restart(){if(confirm('Reset the saved academy and start over?')){s=defaultState();campusOpen=false;selectedFacility='court';campusFeedback='';save();render()}}function render(){ensureCampus();el.innerHTML=`<div class="eyebrow">Sports Academy · Developer Prototype 1.4</div>${['season','complete'].includes(s.stage)?campusTabs():''}${campusOpen&&['season','complete'].includes(s.stage)?campusScreen():s.stage==='intro'?intro():s.stage==='found'?founding():s.stage==='season'?season():complete()}<div class="nav"><button class="secondary" onclick="download()">Export Save</button><button class="secondary" onclick="document.getElementById('importSave').click()">Import Save</button><button class="secondary" onclick="restart()">Reset Game</button></div><input id="importSave" type="file" accept="application/json" style="display:none" onchange="importSave(event)"><p class="small muted">Auto-saves locally in this browser. Prototype gameplay and fictional teams; not a commercial release.</p>`}function importSave(e) {
+function advance(){if(s.phase!==4||s.completed)return;ensureCampus();const grant=50+(s.last?.win?25:0);s.campus.funds+=grant;remember('Campus Funding',`${grant} campus funds earned after week ${s.week}.`);if(s.week===8){recordSeason();s.completed=true;s.stage='complete'}else{s.week++;s.phase=0;s.last=null}save();render()}function season(){const panel=[`<h2>Leadership Meeting</h2><p>${esc(s.coach)} wants to settle the tension between freshman Isaiah Cole and veteran Darius Kent.</p><button onclick="choice('isaiah')">Listen to Isaiah (+trust)</button><button class="secondary" onclick="choice('darius')">Back Darius (+trust)</button>`,`<h2>Development Day</h2><p>Allocate limited staff time. ${s.mentor?'Your mentoring program is already taking shape.':''}</p><button onclick="choice('mentor')">Pair Darius with Isaiah</button><button class="secondary" onclick="choice('train')">Intensive team training</button>`,`<h2>Game Day: ${foes[s.week-1]}</h2><p>Choose who leads the offense in the decisive moments. The simulation considers development, morale, coach trust, and player trust. ${esc(coachProfile().description)}. ${s.year>1?'Returning-season opponents gain '+Math.min(20,(s.year-1)*4)+' strength.':''}</p><button onclick="game('isaiah')">Trust Isaiah</button><button class="secondary" onclick="game('darius')">Trust Darius</button>${s.malikStatus==='enrolled'?`<button class="secondary" onclick="game('malik')">Trust Malik</button><p class="small">Malik adds +3 team strength. Malik trust: ${s.malikTrust}.</p>`:''}`,`<h2>${s.last?.win?'Victory!':'A Tough Loss'}</h2><h1>${s.last?.us} – ${s.last?.them}</h1><p>${esc(s.academy)} (${esc(s.mascot)}) vs. ${s.last?.foe}. ${esc(recruitStatusText())}</p>${postgameChoices()}<button class="secondary" onclick="openRecruiting()">View recruiting board</button>`,`<h2>Academy Times</h2><p>${esc(s.history[0]?.detail||'A new week begins.')}</p><p>${esc(recruitStatusText())}</p><button onclick="advance()">${s.week===8?'Complete '+yearTitle():'Advance to Next Week →'}</button>`];return `<div class="eyebrow">${yearTitle()} · Week ${s.week} / 8 · ${['Leadership','Development','Game Day','Consequences','Academy Times'][s.phase]}</div><h1>${esc(s.academy)}</h1><p>${esc(s.land)} · ${esc(s.mascot)} · ${esc(s.colors)} · Coach ${esc(s.coach)}</p><p class="small">${esc(coachProfile().description)}</p>${regionView()}<div class="stats"><div class="stat"><b>${s.w}–${s.l}</b>Record</div><div class="stat"><b>${s.development}</b>Development</div><div class="stat"><b>${s.morale}</b>Morale</div><div class="stat"><b>${s.coachTrust}</b>Coach trust</div><div class="stat"><b>${s.isaiah}</b>Isaiah trust</div><div class="stat"><b>${s.darius}</b>Darius trust</div></div><div class="panel">${panel[s.phase]}</div>${recruitingView()}${rosterBonusView()}${seasonRecordsView()}${historyView()}` }function historyView(){return `<div class="panel"><h2>History Ledger</h2>${s.history.slice(0,25).map(e=>`<div class="log"><span class="eyebrow">${yearTitle(e.year??1)} · Week ${e.week}</span><br><b>${esc(e.title)}</b><p class="small">${esc(e.detail)}</p></div>`).join('')}</div>`}function complete(){return `<div class="hero"><div class="tree">🌳</div><div class="eyebrow">${yearTitle()} complete</div><h1>${esc(s.academy)} Has a History</h1><p>${esc(s.mascot)}</p><h2>${s.w}–${s.l}</h2><p>Eight games and a season of choices. Your academy’s story continues.</p><p class="small">Next season keeps your campus, funds, coach, relationships and recruiting promises. Your record resets to 0–0; development and morale return to your philosophy’s preseason levels. Opponents grow stronger. Committed recruits join the roster.</p><button onclick="beginNextSeason()">Begin ${yearTitle(s.year+1)} →</button><button class="secondary" onclick="download()">Export Developer Save (JSON)</button><button class="secondary" onclick="restart()">Found a New Academy</button></div>${recruitingView()}<button onclick="openRecruiting()">View recruiting board</button>${rosterBonusView()}${seasonRecordsView()}${historyView()}`}function download(){const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sports-academy-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function restart(){if(confirm('Reset the saved academy and start over?')){s=defaultState();campusOpen=false;recruitingOpen=false;selectedFacility='court';campusFeedback='';save();render()}}function render(){ensureCampus();el.innerHTML=`<div class="eyebrow">Sports Academy · Developer Prototype 1.5</div>${['season','complete'].includes(s.stage)?campusTabs():''}${campusOpen&&['season','complete'].includes(s.stage)?campusScreen():recruitingOpen&&['season','complete'].includes(s.stage)?recruitingBoard():s.stage==='intro'?intro():s.stage==='found'?founding():s.stage==='season'?season():complete()}<div class="nav"><button class="secondary" onclick="download()">Export Save</button><button class="secondary" onclick="document.getElementById('importSave').click()">Import Save</button><button class="secondary" onclick="restart()">Reset Game</button></div><input id="importSave" type="file" accept="application/json" style="display:none" onchange="importSave(event)"><p class="small muted">Auto-saves locally in this browser. Prototype gameplay and fictional teams; not a commercial release.</p>`}function importSave(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -412,6 +521,7 @@ function advance(){if(s.phase!==4||s.completed)return;ensureCampus();const grant
     // Validate before replacing the current academy or its saved copy.
     s = next;
     campusOpen = false;
+    recruitingOpen = false;
     selectedFacility = 'court';
     campusFeedback = '';
     save();
@@ -421,6 +531,7 @@ function advance(){if(s.phase!==4||s.completed)return;ensureCampus();const grant
 }
 render();
 </script></body></html>
+
 
 
 
