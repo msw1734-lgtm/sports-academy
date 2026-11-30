@@ -1,19 +1,4 @@
-const fs = require('fs');
-const vm = require('vm');
-const assert = require('node:assert/strict');
-function boot(path, initial) {
-  const html = fs.readFileSync(require('node:path').resolve(__dirname,'..',path), 'utf8');
-  const storage = new Map(initial ? [['sports-academy-1-2-save', JSON.stringify(initial)]] : []);
-  const alerts = [];
-  const context = vm.createContext({
-    localStorage: {getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
-    document:{getElementById:()=>({innerHTML:''}),querySelector:()=>({focus(){}})},
-    FileReader:class {readAsText(f){if(f.fail){this.onerror();return}this.result=f.data;this.onload()}},
-    alert:m=>alerts.push(m),confirm:()=>true,console
-  });
-  vm.runInContext(html.match(/<script>([\s\S]*)<\/script>/)[1],context);
-  return {run:code=>vm.runInContext(code,context),storage,alerts};
-}
+const {boot,assert}=require('./game-harness.cjs');
 const read=b=>JSON.parse(b.run('JSON.stringify(s)'));
 let checks=0;const check=fn=>{fn();checks++};
 function start(b,coach='hale'){b.run(`startSeason();openFootball();fbCoach('${coach}');fbStart()`)}
@@ -21,7 +6,7 @@ function play(b,offense='balanced',defense='balanced',train='recovery'){b.run(`f
 for(let land=0;land<6;land++)for(const coach of ['Eli Navarro','Mara Bennett','Jonah Reed']){
  const b=boot('index.html');
  b.run(`s.land=lands[${land}];s.coach=${JSON.stringify(coach)};startSeason()`);for(let n=0;n<8;n++)b.run("choice('isaiah');choice('mentor');game('isaiah');choice('roster');advance()");
- check(()=>{const legacy=read(b);delete legacy.football;delete legacy.activeSport;const migrated=boot('index.html',legacy);assert.equal(read(migrated).activeSport,'basketball');assert.equal(read(migrated).football,null);assert.equal(read(migrated).w,8);const restored=read(migrated);delete restored.football;delete restored.activeSport;assert.deepEqual(restored,legacy)});
+ check(()=>{const legacy=read(b);delete legacy.football;delete legacy.activeSport;delete legacy.baseball;const migrated=boot('index.html',legacy);assert.equal(read(migrated).activeSport,'basketball');assert.equal(read(migrated).football,null);assert.equal(read(migrated).w,8);const restored=read(migrated);delete restored.football;delete restored.activeSport;delete restored.baseball;assert.deepEqual(restored,legacy)});
 }
 const b=boot('index.html');b.run("s.academy='Climbers Academy';s.mascot='Otters';startSeason();s.phase=2;s.tactic='pace';s.campus.levels.recovery=2;save()");
 const before=read(b);b.run('openFootball()');
