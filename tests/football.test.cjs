@@ -38,6 +38,13 @@ for(const coach of ['hale','morgan','stone'])for(const offense of ['balanced','r
  }
  check(()=>{const end=read(g);assert.equal(end.football.stage,'complete');assert.equal(end.football.w+end.football.l,8);assert.equal(end.football.results.length,8);assert.equal(end.campus.funds,funding);assert.equal(g.run('fbValidate(s.football)'),true);const past=read(g);g.run('fbAdvance()');assert.deepEqual(read(g),past);g.run('fbNextSeason();fbNextSeason()');assert.equal(read(g).football.year,2);assert.equal(read(g).football.phase,0);assert.equal(read(g).football.seasons.length,1);assert.equal(g.run('fbValidate(s.football)'),true);const now=read(g);delete now.football;delete now.activeSport;now.campus.funds=200;delete basketball.football;delete basketball.activeSport;assert.deepEqual(now,basketball)});
 }
+// Planning feedback uses the exact ratings consumed by the simulator.
+for(const coach of ['hale','morgan','stone'])for(const offense of ['balanced','run','pass'])for(const plan of ['balanced','box','deep'])for(const week of [1,2])check(()=>{
+ const g=boot('index.html');start(g,coach);g.run(`s.football.week=${week};s.football.offense='${offense}';s.football.defensePlan='${plan}';s.football.morale=75;s.football.phase=1`);
+ const ratings=JSON.parse(g.run('JSON.stringify(fbStrengths())'));let attack=58+(offense==='balanced'?0:6)+1.2;if((coach==='hale'&&offense==='run')||(coach==='morgan'&&offense==='pass'))attack+=3;
+ const match=(plan==='box'&&week===1)||(plan==='deep'&&week===2);assert.equal(ratings.attack,attack);assert.equal(ratings.defense,58+(coach==='stone'?3:0)+(plan==='balanced'?0:match?6:-4));const markup=g.run('footballScreen()');assert.ok(markup.includes(ratings.attack.toFixed(1)));assert.ok(markup.includes(ratings.defense.toFixed(1)));assert.ok(markup.includes('role="status"'));assert.ok(markup.includes(g.run('fbCoaches[s.football.coach].detail')));
+});
+check(()=>{const g=boot('index.html');g.run('startSeason();openFootball()');assert.match(g.run('footballScreen()'),/aria-pressed="true" data-coach="hale"/);g.run("fbCoach('stone')");assert.match(g.run('footballScreen()'),/aria-pressed="true" data-coach="stone"/)});
 // Archived game details stay available after starting another football year.
 check(()=>{const g=boot('index.html');start(g);for(let week=1;week<=8;week++){play(g);g.run('fbAdvance()')}g.run('fbNextSeason()');const saved=read(g),markup=g.run('fbResults(1)');assert.match(markup,/Football Year One schedule and results/);for(const r of saved.football.results)assert.ok(markup.includes(r.us+'–'+r.them));assert.match(g.run('footballScreen()'),/Football Year One schedule and results/);assert.deepEqual(read(boot('index.html',saved)),saved)});
 // Independent seeds and coach/defensive effects are deterministic.
