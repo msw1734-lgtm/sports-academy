@@ -1,50 +1,41 @@
 # Sports Academy checkpoint
 
-Updated November 30, 2026 (America/Chicago), during an actual development session. Latest session started from fresh main `23dad61cedf4ae424b8b3ac8a032931d584b3cc8`; the preceding baseball-opening session started at `5a03fec993bf2db415994c64c86fb8c35629947c`. No root AGENTS.md was present. Hosting remains GitHub Pages; fetch current SHAs and merge concurrent changes before writes.
+Updated November 30, 2026 (America/Chicago), during an actual development session. Started from fresh main `2a1e7883a1b1722af4f3acbe47dcff5ad0a3773c`. No root AGENTS.md was present; README hosting/local-save guidance remains applicable. Keep existing GitHub Pages hosting and fetch current file SHAs before writes; merge concurrent changes.
 
-## Latest session — baseball scorecard polish
+## Current state
 
-- Readable inning lists: `8bd4d097254c4cf9f24ea55287b447575536c352`. Every inning can be read vertically without sideways scrolling; each row identifies home/away teams and skipped at-bats. The traditional scoreboard remains available.
-- Scorecard summaries: `8f05fda290ce078b2120b3e0e03b1cf7f3c83b54`. Current and archived scorecards show saved batting/pitching plans, each team's runs/hits/walks, and final/walk-off/skipped-home-at-bat/in-progress labels. Totals come from existing saved inning data. No save schema or game logic changed.
-- Validation: existing suites again passed **3,431 checks** (742 baseball program, 1,138 engine, 1,551 football). Additional comparison of 27 baseball coach/plan seasons found identical full saved state before/after polish. Seeded script checks covered pending ties, walk-offs and skipped home halves. A real UI export independently confirmed the 4–3 game had 12 away hits/0 walks, then passed exact import/reload roundtrip.
-- Normal preview UI: founded Coastal Otters Academy/Otters, played a 1–2 home game and a 4–3 away game with power/corners plans, reloaded and opened the saved second-game scorecard from the schedule. Read all nine innings as a list; summaries/lists fit 320/430px iframe widths without page overflow. This session did not repeat a full UI season or resets; prior checks below remain separate. Physical phone and browser file-picker imports remain untested.
-- Published verification: Pages run `46433696649` succeeded for `8f05fda290ce078b2120b3e0e03b1cf7f3c83b54`. Opened the existing live Mountains academy at Week 2, read all nine saved innings, then confirmed its archived 4–7 game displays contact/corners plans and 15 hits/7 walks versus 8 hits/4 walks after reload. Verified play URL: https://msw1734-lgtm.github.io/sports-academy/?v=8f05fda2 .
-- Next: sport-specific roster/recruiting depth. No new playable sport or actionable blocker occurred; do not repeat football/baseball milestone alerts.
+Basketball, football and baseball are playable. Preserve academy names/mascots, six themed regions (mountains, oceanside, desert, forest, plains, frozen north), coaches, campus, basketball recruits/tactics, histories and continuing seasons. Storage key remains `sports-academy-1-2-save`; each sport has independent season/RNG/result data. Campus funds are shared (50 per completed week, +25 for wins); Recovery Lodge adds football/baseball morale. Other basketball bonuses retain their roles.
 
-## Playable programs
+Prototype 1.10 adds baseball recruiting: Evan Brooks, Center Fielder. Three campus visits take interest 25 to 70; an offer needs 70 and commits him for the next season. Visits/offers share one postgame baseball decision per week, optional before advancing. Enrollment adds +2 batting/+2 fielding to game ratings, capped at 100, without permanently modifying skills or compounding each year. No effects while merely committed. Baseball recruiting is independent of basketball/football. Additional prospects and dedicated baseball facility upgrades remain future development; football recruiting remains future development.
 
-Basketball and football retain their separate seasons, coaches, recruits/tactics, results and histories. Existing academy names/mascots, all six themed regions (including mountains, oceanside and desert), campus levels/funds and storage key `sports-academy-1-2-save` are preserved. Old saves migrate with `baseball: null`.
+## Latest commits
 
-Prototype 1.9 now has a verified playable baseball program: three specialist coaches, weekly practice, batting/pitching plans, home/away games, nine-inning scoreboards, walk-offs/extras, an eight-game season, Year Two and archived inning scores. Its stats, RNG, record and history are independent. Campus funds are shared (50 per completed week, plus 25 for a win); Recovery Lodge adds baseball morale. Basketball/football bonuses retain their roles. Baseball recruiting and dedicated facility upgrades remain future development.
+- Recruiting/migration/enrollment: `de18c8303af4fd07bfaff6f049eda5cdd80c1a83`.
+- Recruiting regression coverage: `237065dc2200159692d4f8238b240e9f23f0dd0c`; cap/pending-game/staff validation: `290f429458d5ac025feae7fe21b863405d2ec658`.
+- Effective baseball game ratings and roster feedback: `6ab82217f63531463cf6eca2434ded342f03ced8`. The planning UI reads the same team ratings used by the simulator, including coach/morale/active roster effects.
 
-## Baseball-opening commits
+## Latest validation
 
-- Resumable extras and score validation: `dd84754956c8a509c2520b0e1fb3728516ab17ce`; initial tests `23fa7db19ffec91a78d0c89baf7bc9a05dd3c794`.
-- Pitching-plan risk/reward: `c50bd44cd9437c03a1fb2f327a319492265aa868`.
-- Shared test harness: `143c46ca351288bfff1f85501cc8c7dbca162593`.
-- Baseball playable UI/save integration: `053059da1e9796dfe4b7c33b9c27cde27a8845fe`.
-- Football compatibility tests: `98d50796e2bfe225986a9b5c485249ddc5ea8234`; engine tests `ef99d26eef4a7b71496204b6ab122f576d454eb5`; baseball season suite `15de1f58050ce93294c340c1c632c36fdcf85f75`.
+- **3,446 checks passed:** `node tests/baseball-program.test.cjs` (757), `node tests/baseball-engine.test.cjs` (1,138), `node tests/football.test.cjs` (1,551). Existing coverage includes 81 baseball season combinations, 900 engine games, 162 football season combinations, three-sport saves/switching, funding, archives, import/reload/reset and malformed input rejection. New coverage tests old baseball saves at practice/plan/result/completion, nine coach/region recruiting paths through three years, action guards (including pending extra innings), interest caps, offers/enrollment, perk caps/non-compounding and invalid staff/prospect data.
+- An additional 27 non-recruiting baseball seasons exactly matched preceding full saved state after removing the two new recruiting fields. Old completed/current scorecards remain intact.
+- Normal preview UI: migrated existing Coastal Otters Academy at baseball Year One week 2 result, visited at weeks 2/3/4 (40/55/70 interest), offered at week 5, completed Year One 3–5, reloaded and began Year Two. Evan enrolled with original skills preserved. Visit confirmation received keyboard focus; reload retained the used weekly decision.
+- Exported enrolled Year Two save passed script full-reset/import/reload roundtrip. Effective ratings were 66.5 batting/60 fielding with Evan; normal UI then showed 66.8/60 after recovery, 69.8/60 with Bell's contact bonus, and played Year Two's first game. Planning and enrolled panels fit 320/430px iframe widths without page overflow.
+- Published UI: an existing Mountains baseball Week 2 save migrated with 25 interest. Played a game, visited Evan (40), reloaded and confirmed the weekly action stayed used. Effective ratings displayed 64.4 batting/58 fielding before enrollment. Football Year Two week 1/Caleb Stone's saved plan remained intact through switching.
+- Verified play URL: https://msw1734-lgtm.github.io/sports-academy/?v=6ab82217 . GitHub Pages run `46476121155` succeeded for `290f429458d5ac025feae7fe21b863405d2ec658`, containing the verified game code.
 
-## Validation
+## Limits / next step
 
-- `node tests/football.test.cjs`: **1,551 checks**, including 162 season combinations, basketball migration, football state, funding, saves and resets. An additional 27 football seasons matched preceding 1.8 state exactly after omitting the new nullable baseball field.
-- `node tests/baseball-engine.test.cjs`: **1,138 checks**, including 900 seeded games, every base/out/event combination, runner conservation, walks/hits/double plays/sacrifice flies, walk-offs, skipped final home halves, extras, resuming ties and rejection of inconsistent scores.
-- `node tests/baseball-program.test.cjs`: **742 checks**, including 81 full seasons across three coaches, batting/pitching plans and mountain/oceanside/desert regions. Covered both venues, independent sports, weekly funding/guards, archives, next season, imports/reloads, malformed saves and both reset scopes. Pending tied games cannot award funds/advance/change plans; saved extras resume without changing earlier innings.
-- Normal preview UI: existing Desert Trail Academy/Roadrunners retained basketball/Mara Bennett and football/Owen Hale. Hired Jordan Cruz, verified +6 pitching, saved contact/corners plans through reload and sport switching, played all eight baseball games (4–4, including 11- and 10-inning games), completed/reloaded and began Year Two with all eight archived scores. Funds rose exactly 275 to 775. Baseball-only reset preserved the other programs/campus; full reset returned to founding and survived reload.
-- Exported completed-season JSON from the UI passed script import after full reset and reload, retaining eight baseball scorecards, football Week 2, basketball identity/history and 775 campus funds.
-- Preview 320/430px iframe layouts showed no page overflow; inning tables deliberately scroll within their own labeled region. File-picker imports and a physical iPhone were not tested. Imports use the real handler with a FileReader stub. No unperformed browser import is claimed.
+Imports were tested through the real handler with a FileReader stub and real exported JSON; browser file-picker imports and a physical iPhone remain unverified. No unperformed UI imports are claimed. New enrollment/reset behavior has script coverage; the full normal-UI reset checks were performed during baseball opening, not repeated this session.
 
-- Published UI: hired Casey Bell in the existing Mountains academy, trained batting (+6), selected contact/corners, played a 4–7 game, reloaded, advanced to Week 2 and verified campus funds 1,675 to 1,725. Reopened baseball through the campus plot, returned to unchanged basketball Year Two week 7 (7–0, Malik committed), and reloaded baseball Week 2. Existing football Year Two week 1 plan also survived migration. The full baseball season/reset tests were performed in preview; live checks covered entry/game/reload/funding/switching.
-- GitHub Pages run `46400398496` succeeded for `15de1f58050ce93294c340c1c632c36fdcf85f75`, containing game commit `053059da1e9796dfe4b7c33b9c27cde27a8845fe`. Verified play link: https://msw1734-lgtm.github.io/sports-academy/?v=053059da .
+Baseball remains a simplified management game: fixed hit-distance baserunning, other runners hold on double plays, no steals/bunts/substitutions. Tied safety-limit games remain in progress and resume their saved RNG; no winner/funding is invented.
 
-## Model limits / next step
+Next: add one football recruiting path using independent weekly decisions, then validate its enrollment/perks and three-sport save compatibility. Keep unfinished prospects/facilities labeled future. No actionable user decision or access blocker currently exists.
 
-Baseball is a simplified management prototype: fixed hit-distance baserunning, other runners hold on double plays, no steals/bunts/substitutions. Attack the zone trades more strikeouts/fewer walks for home-run risk; corners reduces home runs/doubles but adds walks. At a safety limit a tie remains unfinished; Continue extra innings resumes its saved RNG. Validate saved inning events rather than trusting score summaries.
+## Earlier references and notification ledger
 
-Next: add sport-specific roster/recruiting depth in focused changes after the completed scorecard polish. Preserve all three save programs. No current user decision or access blocker.
+- Initial reference 1.7: `99d2fcb95e68a191ed26086fcce26514ffb38791`.
+- Football milestone **already notified November 29**: `7c2cd5505ec06a51778714a241d1a58c212cffbe`, archives `bf99737a644c58a8c26dcf11e85fe5bdbb6865a1`.
+- Baseball milestone **already notified November 30**: `053059da1e9796dfe4b7c33b9c27cde27a8845fe`. Full season, extras, Year Two and resets were UI-tested in preview; live opening/game/reload/funding/switching also passed. Do not repeat either sport milestone.
+- Scorecard polish: readable inning lists `8bd4d097254c4cf9f24ea55287b447575536c352`; hits/walks/plans/status summaries `8f05fda290ce078b2120b3e0e03b1cf7f3c83b54`. Previously verified current/archive UI, phone widths, exact exported counts and unchanged outcomes.
 
-## Earlier references / notification ledger
-
-Initial reference 1.7: `99d2fcb95e68a191ed26086fcce26514ffb38791`. Football milestone already notified November 29 (`7c2cd5505ec06a51778714a241d1a58c212cffbe`, archives `bf99737a644c58a8c26dcf11e85fe5bdbb6865a1`); do not repeat it. Previous session added planning feedback `229fb922b0ce57a9636401383cf0bc881abb2049` and isolated baseball foundation `7a42c5c66d381469a9c8ff6ecbcc28100b45bd44`.
-
-Baseball playable milestone **already notified on November 30**, game commit `053059da1e9796dfe4b7c33b9c27cde27a8845fe`, verified URL https://msw1734-lgtm.github.io/sports-academy/?v=053059da . Do not repeat this milestone merely because later checks still find baseball playable. Routine progress belongs in the nightly report. Do not create/change schedules or claim work outside actual sessions.
+Latest session adds no new playable sport or actionable problem; no milestone alert. Routine progress belongs in the nightly report. Do not create/change schedules or claim uninterrupted background work.
