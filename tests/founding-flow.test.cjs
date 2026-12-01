@@ -1,0 +1,11 @@
+const {boot,assert}=require('./game-harness.cjs');
+const read=b=>JSON.parse(b.run('JSON.stringify(s)'));
+let checks=0;const check=fn=>{fn();checks++};
+const b=boot('index.html');const fresh=read(b);b.run('foundingBack();foundingNext()');check(()=>assert.deepEqual(read(b),fresh));
+b.run("s.stage='found';s.step=0;save()");const first=read(b);b.run('foundingBack()');check(()=>assert.deepEqual(read(b),first));b.run('foundingNext()');check(()=>assert.equal(read(b).step,1));
+b.run(`document.getElementById=id=>({value:({name:'  Demo <Climbers> Academy  ',mascot:'  Owls  ',colors:'  Blue & Gold  '})[id]||'',innerHTML:''})`);b.run('foundingNext()');check(()=>{assert.equal(read(b).step,2);assert.equal(read(b).academy,'Demo <Climbers> Academy');assert.equal(read(b).mascot,'Owls');assert.equal(read(b).colors,'Blue & Gold');assert.deepEqual(read(boot('index.html',read(b))),read(b))});
+b.run('foundingBack()');check(()=>{assert.equal(read(b).step,1);assert.match(b.run('founding()'),/Demo &lt;Climbers&gt; Academy/)});
+b.run(`document.getElementById=id=>({value:({name:'Revised Academy',mascot:'Foxes',colors:'Green'})[id]||'',innerHTML:''});foundingBack()`);check(()=>{assert.equal(read(b).step,0);assert.equal(read(b).academy,'Revised Academy');assert.equal(read(b).mascot,'Foxes')});
+b.run("foundingNext();foundingNext();s.coach='Mara Bennett';foundingNext();foundingNext()");check(()=>{assert.equal(read(b).stage,'season');assert.equal(read(b).coach,'Mara Bennett');assert.equal(read(b).academy,'Revised Academy');assert.equal(read(b).week,1)});const opened=read(b);b.run('foundingNext();foundingBack()');check(()=>assert.deepEqual(read(b),opened));
+const prior=read(b);b.run('intro();playGuide()');check(()=>assert.deepEqual(read(b),prior));
+console.log(`${checks} founding flow checks passed: guarded navigation, edited identity preservation, escaping, reload, coach carryover and guide non-mutation.`);
