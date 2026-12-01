@@ -8,6 +8,7 @@ for(const sport of ['football','baseball'])for(const coach of sport==='football'
  b.run(`${sport==='football'?'fbTrain':'bbTrain'}('${kind}')`);const after=read(b)[sport],prior=before[sport];
  if(kind==='recovery'){assert.ok(markup.includes('Condition +'+(after.condition-prior.condition)));assert.ok(markup.includes('morale +'+(after.morale-prior.morale)));}
  else {assert.ok(markup.includes(`${prior[kind]} → ${after[kind]}`));assert.ok(markup.includes('+'+(after[kind]-prior[kind])+' development'));assert.ok(markup.includes('Condition −'+(prior.condition-after.condition)));assert.ok(markup.includes('morale −'+(prior.morale-after.morale)));}
+ const log=after.history[0].detail;if(kind==='recovery'){assert.ok(log.includes('Condition +'+(after.condition-prior.condition)));assert.ok(log.includes('morale +'+(after.morale-prior.morale)));}else{assert.ok(log.includes('drills added '+(after[kind]-prior[kind])+' development'));assert.ok(log.includes('condition -'+(prior.condition-after.condition)));assert.ok(log.includes('morale -'+(prior.morale-after.morale)));}
  assert.equal(after.phase,1);const saved=read(b);b.run(`${sport==='football'?'fbTrain':'bbTrain'}('${kind}')`);assert.deepEqual(read(b),saved);checks++;
 }
 console.log(`${checks} practice previews match actual capped development/recovery and costs across both sports, every coach, facility level and skill boundary; previews never spend the weekly choice.`);
