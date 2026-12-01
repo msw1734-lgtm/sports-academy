@@ -1,32 +1,32 @@
 # Sports Academy checkpoint
 
-Updated December 1, 2026 (America/Chicago), during an actual development session. Started from current main `a5cf54780178e5be2a446a2a0e29d6338ed45302`. No root AGENTS.md; README local-save/hosting guidance applies. Keep existing GitHub Pages hosting and fetch fresh SHAs before writes.
+Updated December 1, 2026 (America/Chicago), during an actual development session. Started from fresh main following `8472ede6e7eb77af439bb68f17eb3b5f5632f54b`; verified source blob `f958f1adf2f7e80ccf058064888a10c4a23ce52f` before edits and re-fetched SHAs before every write. No root AGENTS.md; README guidance applies. Keep existing GitHub Pages hosting.
 
 ## Current state
 
-Basketball, football and baseball retain independent playable eight-game seasons, coach hiring, recruiting, plans/tactics, continuing years and archives. Academy names/mascots, six regions (mountains, oceanside, desert, forest, plains, frozen north), basketball systems and saves remain intact. Football Trey Lawson and baseball Evan Brooks retain independent recruitment and next-year enrollment. Existing storage key remains `sports-academy-1-2-save`.
+Basketball, football and baseball remain playable independent eight-game programs, including coach hiring, recruiting, tactics/plans, continuing years, histories and saved progress. Preserve academy names/mascots, six regions (mountains, oceanside, desert, forest, plains, frozen north), basketball systems and shared campus funds. Storage key/schema unchanged: `sports-academy-1-2-save`. Dedicated sport training facilities were published in `57218b9603f7abd7e4200d6e992536bef099e9d7`; old saves default absent facility keys to zero. Football Trey Lawson and baseball Evan Brooks retain separate enrollment/recruitment bonuses. Additional prospects remain future development.
 
-## This session: dedicated sport training facilities
+## This session: practice previews, then accurate history
 
-- `57218b9603f7abd7e4200d6e992536bef099e9d7`: added Football Practice Field and Baseball Training Center to shared campus. Each level adds +1 development to that sport's non-recovery drills, stacking with coach specialty and capped at 100. Three levels cost 100/150/225 shared funds. Other sports, recovery practice and basketball facilities are unaffected. Practice screens show current facility contribution.
-- `4ee20e131c730c50c817059b2d31e04e4bda2ed3`: new cost, cap, isolation, legacy-save/import/reload/reset tests.
-- `c083ea1f5ee46a9bdcae9b448d06ae38fa1346a4`: continuing-season regression coverage added after initial validation.
-- Old saves with absent optional facility keys retain exact existing state and level-zero behavior. Keys are saved only upon purchase; malformed supplied levels are rejected. Full reset creates a fresh campus; sport-only reset keeps shared upgrades.
+- `5b98bf3d9f6c4f29fedd0d0720d53bace1ef9590`: football/baseball drill buttons preview current → resulting skill, actual capped development, base/coach/facility breakdown and condition/morale costs. Recovery shows actual capped gains. Preview and execution share the same nominal training calculation; one-focus-per-week guards and balance unchanged.
+- `a8eacb51670d8c0fda173684baae9aaa038b278d`: preview/action boundary regression tests.
+- `1f7d13fe1c95bebed4e131477aa6df9a1ddcddb3`: followed through with exact practice history gains/costs instead of nominal/up-to amounts. Recovery histories also record actual capped gains. Existing historical entries remain untouched.
+- `52dbb5da480aba4a88e626f25506d0c430fc9a67`: extended checks to match history to the preview and resulting state.
 
 ## Validation and limits
 
-- 3,627 script checks passed: football 1,566; baseball program 757; engine 1,138; campus navigation 12; sport facilities 154. Covers unchanged level-zero seasons, legacy saves, coach/facility stacking, funds/affordability/max guards, caps, import/reload and sport-only resets. New tests complete two upgraded years per sport, preserving other programs and basketball identity/progress.
-- Normal preview UI in existing Coastal Otters/Oceanside academy: built both level-one facilities for 100 each (1150 to 950 funds). Finished saved baseball week 2 (7–3), advanced for 75 funding (1025), then batting drills with Casey Bell raised batting 64 to 71. Hired Owen Hale in fresh football program; rushing drills raised 58 to 65. Reload retained purchases, training and separate sport progress.
-- Exported actual UI JSON and restored it through the real import handler in the script harness: both facilities level 1, football rushing 65 and baseball batting 71. FileReader is stubbed; browser file-picker import remains unverified. Physical iPhone remains untested. Phone iframe campus upgrade panels fit 320/430px without page overflow (305/415 client and scroll widths); screenshot checked map layout.
-- This session did not repeat a complete UI season/reset cycle or declare a new sport milestone; those prior milestones are below. Continuing upgraded years and resets were script-tested.
+- **3,951 checks passed**: football 1,566; baseball program 757; engine 1,138; campus navigation 12; sport facilities 154; practice previews/history 324. New coverage spans both sports, all coaches, facility levels 0–3, skills/condition/morale at 0/98/100, weekly guard and preview non-mutation. Existing suites cover complete seasons, legacy saves, import/reload/reset, funding and sport isolation.
+- Preview UI in existing Coastal Otters/Oceanside academy: football week 2 Rushing preview 65 → 72 (+7, base4/coach2/field1), click yielded 72 and survived reload. Baseball week 4 Batting preview 71 → 78 (+7), phone button click yielded 78. Later normal game/advance choices verified recovery history +10/+3 and Passing history +5 with condition -2/morale -1.
+- Baseball practice buttons fit 320/430px phone iframe widths without page overflow (305/415 client/scroll). Screenshot verified readable text, wrapped cards and visible keyboard focus. Physical iPhone remains untested.
+- Full UI season/reset/export-import cycles were not repeated for these feedback-only changes. Existing script suites reran those regressions; browser file-picker import remains unverified (FileReader stub used by harness). No new sport milestone declared or duplicate notification sent.
 
 ## Published verification
 
-GitHub Pages run `46590072670` succeeded for `4ee20e131c730c50c817059b2d31e04e4bda2ed3`, including the source change. Verified live play URL: https://msw1734-lgtm.github.io/sports-academy/?v=57218b96 . In the agent QA Climbers/Mountains academy, bought both level-one buildings (1725 to 1525 funds), advanced the saved baseball result for 75 funding, and trained batting 64 to 71; reload retained the purchase and skill. Advanced saved football result, trained defense 88 to 95 with Caleb Stone and the field, then switched back to unchanged basketball Year Two week 7, 7–0, Mara Bennett. Preview UI tested hire/practice and live UI tested purchases, training, weekly funding, reload and switching. Full upgraded seasons/reset were script checks, not live UI checks.
+GitHub Pages run `46624349660` succeeded for `52dbb5da480aba4a88e626f25506d0c430fc9a67`, including both source changes. Verified live URL: https://msw1734-lgtm.github.io/sports-academy/?v=1f7d13fe . Normal live UI in the agent QA Climbers/Mountains academy: completed saved football game/advanced to week 3; defense preview 95 → 100 (+5 capped, nominal7), click yielded 100 after reload and history recorded +5. Baseball saved game/advance to week 4 then batting preview 71 → 78 matched +7 history. Switching back retained basketball Year Two week 7, Mara Bennett, chosen identity and region. New capped previews/history are live UI verified; full UI season/reset/import was not repeated.
 
 ## Next step / blockers
 
-Improve practice choice feedback so each drill previews coach/facility development before committing, while preserving one focus per week. Additional prospects remain future development. No actionable user question or access blocker. Football retains simplified possessions/overtime; baseball retains fixed hit-distance baserunning without steals/bunts/substitutions. Shared campus origin/view remains temporary; saved program state and purchases persist across reload.
+Review recruiting decision feedback: show eligibility, next enrollment year and bonus effects consistently across sports, using existing saves and preserving weekly guards. Additional prospects remain future development. No actionable question or access blocker. Football uses simplified possessions/overtime; baseball fixed hit-distance baserunning without steals/bunts/substitutions. Campus view/origin remains temporary across reload; program progress and facilities persist.
 
 ## References / notification ledger
 
