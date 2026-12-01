@@ -152,7 +152,7 @@ function fbRecruitView(){const f=s.football,p=f.prospect,available=f.stage==='se
  let text=p.status==='enrolled'?'Enrolled · '+yearTitle(p.entryYear)+'. Trey adds +3 passing in games, capped at 100 before plans and coach bonuses.':p.status==='committed'?'Committed · Joins '+yearTitle(p.entryYear)+'. His game bonuses begin when he enrolls.':'Interest '+p.interest+'% / 70% needed. Visits add up to 15 interest. An accepted offer joins next season.';
  let controls='';if(p.status==='prospect')controls=available?'<button onclick="fbRecruit(\'visit\')" '+(p.interest===100?'disabled':'')+'>Invite Trey to campus</button><button onclick="fbRecruit(\'offer\')" '+(p.interest<70?'disabled':'')+'>Offer Trey a football place</button>':'<p class="small">'+(f.staffUsed?'This week’s football recruiting decision is used.':f.stage==='complete'?'Recruiting resumes after next season’s first game.':'Recruiting decisions open after a finished football game.')+'</p>';
  return '<section class="panel" aria-label="Football recruiting"><h2>Football recruiting</h2><h3>Trey Lawson · Wide Receiver</h3><p class="fb-recruit-status" role="status" tabindex="-1">'+text+'</p><p class="small">One visit or offer per football week, after the game. You may advance without recruiting. Basketball and baseball keep their own programs.</p>'+controls+'</section>';}
-function fbCampus(){s.activeSport='basketball';openCampus(true);}
+function fbCampus(){s.activeSport='basketball';openCampus(true,'football');}
 function fbField(){return '<div class="football-field" role="img" aria-label="Football field for '+esc(s.academy)+'"><span>'+esc(s.mascot)+'</span><b>50</b><span>'+esc(s.academy)+'</span></div>';}
 function fbPlans(kind,plans){const f=s.football;return '<div class="fb-plan-options">'+Object.entries(plans).map(([id,label])=>'<button class="secondary" data-kind="'+kind+'" data-plan="'+id+'" aria-pressed="'+(f[kind]===id)+'" onclick="fbPlan(this.dataset.kind,this.dataset.plan)">'+label+'</button>').join('')+'</div>';}
 function fbResults(year=s.football.year){const f=s.football;return '<details class="panel"><summary>Football '+(year===f.year?'':yearTitle(year)+' ')+'schedule and results</summary><ol class="match-list">'+foes.map((foe,i)=>{const r=f.results.find(r=>r.year===year&&r.week===i+1);return '<li><strong>Week '+(i+1)+' · '+esc(foe)+'</strong><p>'+(r?(r.win?'Win':'Loss')+' · '+r.us+'–'+r.them+(r.overtime?' · OT':''):'Upcoming')+'</p>'+(r?'<p class="small">'+fbOffenses[r.offense]+' · '+fbDefenses[r.defensePlan]+'</p>':'')+'</li>';}).join('')+'</ol></details>';}
@@ -227,7 +227,7 @@ function bbRecruitView(){const f=s.baseball,p=f.prospect,available=f.stage==='se
  let text=p.status==='enrolled'?'Enrolled · '+yearTitle(p.entryYear)+'. Evan adds +2 batting and +2 fielding to game ratings (capped at 100).':p.status==='committed'?'Committed · Joins '+yearTitle(p.entryYear)+'. His game bonuses begin when he enrolls.':'Interest '+p.interest+'% / 70% needed. Visits add up to 15 interest. An accepted offer joins next season.';
  let controls='';if(p.status==='prospect')controls=available?'<button onclick="bbRecruit(\'visit\')" '+(p.interest===100?'disabled':'')+'>Invite Evan to campus</button><button onclick="bbRecruit(\'offer\')" '+(p.interest<70?'disabled':'')+'>Offer Evan a baseball place</button>':'<p class="small">'+(f.staffUsed?'This week’s baseball recruiting decision is used.':f.stage==='complete'?'Recruiting resumes after next season’s first game.':'Recruiting decisions open after a finished baseball game.')+'</p>';
  return '<section class="panel" aria-label="Baseball recruiting"><h2>Baseball recruiting</h2><h3>Evan Brooks · Center Fielder</h3><p class="bb-recruit-status" role="status" tabindex="-1">'+text+'</p><p class="small">One visit or offer per baseball week, after the game. You may advance without recruiting. Basketball and football keep their own programs.</p>'+controls+'</section>';}
-function bbCampus(){s.activeSport='basketball';openCampus(true);}
+function bbCampus(){s.activeSport='basketball';openCampus(true,'baseball');}
 function bbRatingsView(){const f=s.baseball,teams=bbTeams(),own=f.week%2?teams.home:teams.away;return '<div role="status" aria-label="Baseball matchup ratings"><h3>Your game ratings</h3><p>'+[['Batting',own.batting],['Power',own.power],['Pitching',own.pitching],['Fielding',own.fielding]].map(([label,n])=>label+' <strong>'+n.toFixed(1)+'</strong>').join(' · ')+'<br>Condition <strong>'+own.condition+'</strong></p><p class="small">Includes coach, morale and enrolled roster bonuses, capped at 100. '+(f.prospect.status==='enrolled'?'Evan Brooks adds +2 batting and +2 fielding.':'Evan’s bonuses begin when he enrolls.')+' Plans also change the chances of hits, strikeouts and walks; ratings do not guarantee a win.</p></div>';}
 function bbPlanButtons(kind,plans){const f=s.baseball;return Object.entries(plans).map(([id,label])=>'<button class="secondary" aria-pressed="'+(f[kind]===id)+'" data-kind="'+kind+'" data-plan="'+id+'" onclick="bbPlan(this.dataset.kind,this.dataset.plan)">'+label+'</button>').join('');}
 function bbGameSummary(r){const g=r.game,last=g.innings[g.innings.length-1],away=r.ownHome?r.foe:s.academy,home=r.ownHome?s.academy:r.foe;
@@ -420,6 +420,7 @@ function applyCoachEffect(kind) {
 
 
 let campusOpen = false;
+let campusReturnSport = 'basketball';
 let recruitingOpen = false;
 let selectedFacility = 'court';
 let campusFeedback = '';
@@ -440,11 +441,20 @@ function facilityLevel(id) {
 function upgradeCost(id) {
   return [100, 150, 225][facilityLevel(id)];
 }
-function openCampus(open) {
+function openCampus(open, origin = 'basketball') {
+  if (open) campusReturnSport = ['football', 'baseball'].includes(origin) ? origin : 'basketball';
   campusOpen = open;
   recruitingOpen = false;
   campusFeedback = '';
   render();
+}
+function returnFromCampus() {
+  campusOpen = false;
+  recruitingOpen = false;
+  campusFeedback = '';
+  if (campusReturnSport === 'football') openFootball();
+  else if (campusReturnSport === 'baseball') openBaseball();
+  else showBasketball();
 }
 function selectFacility(id) {
   if (!Object.hasOwn(facilities, id)) return;
@@ -508,7 +518,7 @@ function campusScreen() {
       ${cost !== undefined && s.campus.funds < cost ? `<p class="small">You need ${cost - s.campus.funds} more funds.</p>` : ''}
       <p class="campus-feedback" role="status" aria-live="polite">${esc(campusFeedback)}</p>
     </section>
-    <button class="big" onclick="openCampus(false)">${s.stage === 'complete' ? 'Return to Season Review' : 'Continue Season'}</button>`;
+    <button class="big" onclick="returnFromCampus()">${campusReturnSport === 'football' ? 'Return to Football' : campusReturnSport === 'baseball' ? 'Return to Baseball' : s.stage === 'complete' ? 'Return to Basketball Season Review' : 'Continue Basketball Season'}</button>`;
 }
 
 
