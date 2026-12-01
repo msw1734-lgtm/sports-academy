@@ -158,9 +158,24 @@ function fbRecruit(action){const f=s.football,p=f?.prospect;if(!f||f.stage!=='se
  if(action==='visit'&&p.interest<100){p.interest=Math.min(100,p.interest+15);fbLog('Football Campus Visit','Trey Lawson visited '+s.academy+'. Interest is now '+p.interest+'%.');}
  else if(action==='offer'&&p.interest>=70){p.status='committed';p.entryYear=f.year+1;fbLog('Trey Commits','Trey Lawson accepted a football place and joins in '+yearTitle(p.entryYear)+'.');}else return;
  f.staffUsed=true;save();render();document.querySelector('.fb-recruit-status')?.focus();}
+function sportRecruitHint(sport){
+ const f=s[sport],p=f.prospect,bonus=sport==='football'?'+3 passing in games, capped at 100 before plans and coach bonuses':'+2 batting and +2 fielding in game ratings, capped at 100';
+ if(p.status==='enrolled')return 'Active roster bonus: '+bonus+'.';
+ if(p.status==='committed')return 'Roster bonus on enrollment: '+bonus+'. No bonus before '+yearTitle(p.entryYear)+'.';
+ const eligibility=p.interest<70?'Needs '+(70-p.interest)+' more interest before an offer.':'Interest requirement met.';
+ let timing;
+ if(f.stage==='complete')timing='Begin the next season and finish its first game to recruit again.';
+ else if(f.stage==='hire')timing='Hire a coach and finish the first game to recruit.';
+ else if(f.phase!==2)timing='Finish this week’s game to use one visit or offer.';
+ else if(sport==='baseball'&&!f.last?.game.complete)timing='Finish extra innings before recruiting.';
+ else if(f.staffUsed)timing='This week’s decision is used; advance the week to continue.';
+ else timing='One decision available now. '+(p.interest<100?'A visit adds '+Math.min(15,100-p.interest)+' interest.':'Interest is full; a visit cannot add more.');
+ return eligibility+' '+timing+' An accepted offer enrolls in '+yearTitle(f.year+1)+' with '+bonus+'.';
+}
 function fbRecruitView(){const f=s.football,p=f.prospect,available=f.stage==='season'&&f.phase===2&&f.last!==null&&!f.staffUsed;
- let text=p.status==='enrolled'?'Enrolled · '+yearTitle(p.entryYear)+'. Trey adds +3 passing in games, capped at 100 before plans and coach bonuses.':p.status==='committed'?'Committed · Joins '+yearTitle(p.entryYear)+'. His game bonuses begin when he enrolls.':'Interest '+p.interest+'% / 70% needed. Visits add up to 15 interest. An accepted offer joins next season.';
- let controls='';if(p.status==='prospect')controls=available?'<button onclick="fbRecruit(\'visit\')" '+(p.interest===100?'disabled':'')+'>Invite Trey to campus</button><button onclick="fbRecruit(\'offer\')" '+(p.interest<70?'disabled':'')+'>Offer Trey a football place</button>':'<p class="small">'+(f.staffUsed?'This week’s football recruiting decision is used.':f.stage==='complete'?'Recruiting resumes after next season’s first game.':'Recruiting decisions open after a finished football game.')+'</p>';
+ let text=p.status==='enrolled'?'Enrolled · '+yearTitle(p.entryYear)+'. Trey adds +3 passing in games, capped at 100 before plans and coach bonuses.':p.status==='committed'?'Committed · Joins '+yearTitle(p.entryYear)+'.':'Interest '+p.interest+'% / 70% needed.';
+ if(p.status!=='enrolled')text+=' '+sportRecruitHint('football');
+ let controls='';if(p.status==='prospect')controls=available?'<button onclick="fbRecruit(\'visit\')" '+(p.interest===100?'disabled':'')+'>Invite Trey to campus</button><button onclick="fbRecruit(\'offer\')" '+(p.interest<70?'disabled':'')+'>Offer Trey a football place</button>':'';
  return '<section class="panel" aria-label="Football recruiting"><h2>Football recruiting</h2><h3>Trey Lawson · Wide Receiver</h3><p class="fb-recruit-status" role="status" tabindex="-1">'+text+'</p><p class="small">One visit or offer per football week, after the game. You may advance without recruiting. Basketball and baseball keep their own programs.</p>'+controls+'</section>';}
 function fbCampus(){s.activeSport='basketball';openCampus(true,'football');}
 function fbField(){return '<div class="football-field" role="img" aria-label="Football field for '+esc(s.academy)+'"><span>'+esc(s.mascot)+'</span><b>50</b><span>'+esc(s.academy)+'</span></div>';}
@@ -235,8 +250,9 @@ function bbRecruit(action){const f=s.baseball,p=f?.prospect;if(!f||f.stage!=='se
  else if(action==='offer'&&p.interest>=70){p.status='committed';p.entryYear=f.year+1;bbLog('Evan Commits','Evan Brooks accepted a baseball place and joins in '+yearTitle(p.entryYear)+'.');}else return;
  f.staffUsed=true;save();render();document.querySelector('.bb-recruit-status')?.focus();}
 function bbRecruitView(){const f=s.baseball,p=f.prospect,available=f.stage==='season'&&f.phase===2&&f.last.game.complete&&!f.staffUsed;
- let text=p.status==='enrolled'?'Enrolled · '+yearTitle(p.entryYear)+'. Evan adds +2 batting and +2 fielding to game ratings (capped at 100).':p.status==='committed'?'Committed · Joins '+yearTitle(p.entryYear)+'. His game bonuses begin when he enrolls.':'Interest '+p.interest+'% / 70% needed. Visits add up to 15 interest. An accepted offer joins next season.';
- let controls='';if(p.status==='prospect')controls=available?'<button onclick="bbRecruit(\'visit\')" '+(p.interest===100?'disabled':'')+'>Invite Evan to campus</button><button onclick="bbRecruit(\'offer\')" '+(p.interest<70?'disabled':'')+'>Offer Evan a baseball place</button>':'<p class="small">'+(f.staffUsed?'This week’s baseball recruiting decision is used.':f.stage==='complete'?'Recruiting resumes after next season’s first game.':'Recruiting decisions open after a finished baseball game.')+'</p>';
+ let text=p.status==='enrolled'?'Enrolled · '+yearTitle(p.entryYear)+'. Evan adds +2 batting and +2 fielding to game ratings (capped at 100).':p.status==='committed'?'Committed · Joins '+yearTitle(p.entryYear)+'.':'Interest '+p.interest+'% / 70% needed.';
+ if(p.status!=='enrolled')text+=' '+sportRecruitHint('baseball');
+ let controls='';if(p.status==='prospect')controls=available?'<button onclick="bbRecruit(\'visit\')" '+(p.interest===100?'disabled':'')+'>Invite Evan to campus</button><button onclick="bbRecruit(\'offer\')" '+(p.interest<70?'disabled':'')+'>Offer Evan a baseball place</button>':'';
  return '<section class="panel" aria-label="Baseball recruiting"><h2>Baseball recruiting</h2><h3>Evan Brooks · Center Fielder</h3><p class="bb-recruit-status" role="status" tabindex="-1">'+text+'</p><p class="small">One visit or offer per baseball week, after the game. You may advance without recruiting. Basketball and football keep their own programs.</p>'+controls+'</section>';}
 function bbCampus(){s.activeSport='basketball';openCampus(true,'baseball');}
 function bbRatingsView(){const f=s.baseball,teams=bbTeams(),own=f.week%2?teams.home:teams.away;return '<div role="status" aria-label="Baseball matchup ratings"><h3>Your game ratings</h3><p>'+[['Batting',own.batting],['Power',own.power],['Pitching',own.pitching],['Fielding',own.fielding]].map(([label,n])=>label+' <strong>'+n.toFixed(1)+'</strong>').join(' · ')+'<br>Condition <strong>'+own.condition+'</strong></p><p class="small">Includes coach, morale and enrolled roster bonuses, capped at 100. '+(f.prospect.status==='enrolled'?'Evan Brooks adds +2 batting and +2 fielding.':'Evan’s bonuses begin when he enrolls.')+' Plans also change the chances of hits, strikeouts and walks; ratings do not guarantee a win.</p></div>';}
