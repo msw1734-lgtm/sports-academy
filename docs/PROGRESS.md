@@ -1,36 +1,31 @@
 # Sports Academy checkpoint
 
-Updated November 30, 2026 (America/Chicago), during an actual development session. Started from fresh main `58ab98b79c4fe51cf922c3e6c2ed3c493494a0e9`. Root has no AGENTS.md; README hosting/local-save guidance remains applicable. Use existing GitHub Pages hosting, re-fetch current SHAs and merge concurrent work before writes.
+Updated November 30, 2026 (America/Chicago), during an actual development session. Started from current main `2fb43bc82b6e9756c3f57d8e1cbd79b774df29f1`, not the prototype 1.7 reference. No root AGENTS.md; README guidance applies. Keep existing GitHub Pages hosting and re-fetch current SHAs before writes.
 
 ## Current state
 
-Basketball, football and baseball are playable. Preserve chosen academy name/mascot, six regions (mountains, oceanside, desert, forest, plains, frozen north), coaches, campus, basketball recruits/tactics, histories and continuing seasons. Storage key remains `sports-academy-1-2-save`; sports keep independent season/RNG/results/recruiting data. Campus funds are shared (50 per completed week, +25 for a win). Recovery Lodge adds football/baseball morale; other basketball perks keep their roles.
+Basketball, football and baseball already have playable independent eight-game seasons, coaches, tactics/plans, recruits, continuing seasons and archives. Preserve chosen academy name/mascot, six themed regions (mountains, oceanside, desert, forest, plains, frozen north), campus and existing saves. Storage key/schema unchanged: `sports-academy-1-2-save`. Campus funds are shared: 50 per completed week plus 25 for a win. Football Trey Lawson and baseball Evan Brooks retain independent recruitment/enrollment and game-rating bonuses. Dedicated football/baseball facilities and additional prospects remain future development.
 
-Prototype 1.11 adds Trey Lawson, a football Wide Receiver. One optional postgame visit/offer per football week; visits add up to 15 interest from 25, offers need 70, and accepted recruits enroll next season. Trey adds +3 passing in game calculations, capped at 100 before plans/coach bonuses. Passing plans gain the full boost, Balanced averages rushing/passing, Run first remains unchanged. Trained skill values never mutate and perks do not compound across years. The planning screen shows the passing value actually used by the simulator. Additional prospects/facilities remain future development.
+## This session: shared campus clarity and return navigation
 
-Baseball retains Evan Brooks (Center Fielder): separate weekly recruiting decisions and next-season enrollment; +2 batting/+2 fielding in game ratings, capped at 100. Baseball inning lists, hit/walk summaries, saved plans, walk-offs/extras and archives remain intact.
+- `d66f5b3b3ff876f79550bf75ad1f08c90e4a6c05`: labeled facility scope. Training Court and Recruiting Office affect basketball; Recovery Lodge adds postgame morale to all three sports, capped at 100. Clarified shared weekly funding and current football/baseball visit behavior. No balance or save changes.
+- `aa228fdfd60dbbe5a2aa4260803d4e22e88e223a`: fixed the campus bottom return button sending football/baseball visitors into basketball. It now returns to the originating sport with an explicit label; basketball retains its season/review route. Origin is temporary view state, not a new save field.
+- `fdeb0f56685940c6eade676706b4310e9d5d3bf1`: added campus navigation regression checks.
 
-## Latest commits
+## Validation and limits
 
-- Football recruitment, migration and enrollment: `eec3c2c46b0bbf164474456a70193950facd5c90`.
-- Regression coverage: `bf0896d4576571bfa60e60f68716131be2a7675d`.
-- Effective passing/receiver feedback: `82ad884196fbfd58acd298be35093b01dda7414f`.
-
-## Validation
-
-- **3,461 checks passed:** `node tests/football.test.cjs` (1,566), `node tests/baseball-program.test.cjs` (757), `node tests/baseball-engine.test.cjs` (1,138). Includes 162 football season combinations, 81 baseball season combinations, 900 seeded baseball games, save/import/reload/reset, three-sport isolation, funding and archives. New football cases cover legacy practice/plan/result/completed saves, nine coach/region recruiting paths through three years, weekly guards, offers/enrollment, capped/non-compounding passing, malformed recruits/staff flags and reset scope.
-- Additional 27 non-recruiting football seasons matched preceding full state/outcomes exactly after removing the two new default recruiting fields. Old game scores/plans are preserved.
-- Normal preview UI: used existing Coastal Otters Academy with Evan enrolled in baseball Year Two week 2. Hired Morgan for football, visited Trey at weeks 1/2/3 (40/55/70), offered at week 4, completed football Year One 5–3, reloaded and began Year Two. Trey enrolled; raw passing stayed 82. Visit status received keyboard focus and weekly-use state survived reload.
-- Exported three-sport JSON restored after full reset via the real import handler in the script harness: both Trey/Evan remained enrolled. Effective pass-plan attack was 94.4 before recovery; preview UI after recovery showed passing 85 and attack 94.6, then played a 41–37 game. Football-only UI reset returned to coach hiring and retained baseball/Evan/year/week/campus after reload. Enrolled and planning panels fit 320/430px iframe widths without page overflow.
-- Physical iPhone and browser file-picker imports remain unverified. Imports use a FileReader stub with actual exported JSON; do not claim UI file import. Full sport-opening UI seasons/resets were verified in earlier sessions; this session separately verified football recruiting through completion/enrollment/reset.
+- **3,473 script checks passed**: football 1,566; baseball program 757; baseball engine 1,138; new campus navigation 12. Existing suites cover full season combinations, game outcomes, funding, legacy saves, import/reload/reset, archives and sport isolation. New checks cover both campus origins, plan preservation, shared purchase/funds, reload/import and basketball return.
+- Normal preview UI, existing Coastal Otters academy: inspected all three facility descriptions; selected Make contact in baseball Year Two week 2; visited campus, bought Recovery Lodge level 1 for 100 (1250 to 1150 funds), returned to baseball and retained plan. Football coach-hiring entry also returned correctly. Reload retained lodge, funds, baseball plan and separate programs.
+- Campus preview fit 320px and 430px iframe widths without horizontal page overflow (305/415 client and scroll widths). Screenshot checked narrow map/facility layout. Physical iPhone remains untested.
+- No new sport is being declared playable this session. Full sport-opening UI seasons/reset/export validation was recorded in earlier checkpoints; this session reran script coverage and focused UI campus checks. Browser file-picker import remains unverified; script imports use a FileReader stub. Campus view/origin itself is not restored on reload, as before; saved sport progress and purchases persist.
 
 ## Published verification
 
-GitHub Pages run `46521927108` succeeded for `82ad884196fbfd58acd298be35093b01dda7414f`. Verified play URL: https://msw1734-lgtm.github.io/sports-academy/?v=82ad8841 . In the existing Mountains academy, football Year Two week 1 migrated with 25 interest, showed passing 58 before enrollment, played its saved planned game, visited Trey (40) and retained the used weekly decision after reload. Baseball retained Evan’s separate 40 interest/used weekly decision, and basketball retained Year Two week 7, 7–0, Mara Bennett and Malik’s commitment. Live checks covered entry/game/reload/visit/switching; full enrollment/season/reset checks above were preview UI checks.
+GitHub Pages run `46557829954` succeeded for `fdeb0f56685940c6eade676706b4310e9d5d3bf1` (includes both source commits). Verified live URL: https://msw1734-lgtm.github.io/sports-academy/?v=aa228fdf . Normal live UI verified football campus return to saved Year Two week 1 result, baseball return to saved Year One week 2 result (4–2), Recovery Lodge scope and basketball return to Year Two week 7. Reload and switching retained existing identity/programs, recruiting decisions and 1725 funds. No live purchases or reset were needed; those focused purchase checks used preview.
 
-## Next step / limits
+## Next step / blockers
 
-Review shared campus facility descriptions across all sports and clarify which bonuses apply where, then consider focused facility/roster depth. Do not add unsupported future-sport labels to the three working loops. Football uses simplified possessions/overtime; baseball uses fixed hit-distance baserunning with no steals/bunts/substitutions. Tied safety-limit baseball games remain unfinished and resume saved RNG before funding/advancement. No actionable user decision or access blocker.
+Add focused football/baseball facility depth only with explicit sport scope, affordable build/upgrade feedback and regression coverage for shared funds and independent sport bonuses. Keep existing basketball balance and saves intact. No actionable user question or access blocker. Football uses simplified possessions/overtime; baseball uses fixed hit-distance baserunning without steals/bunts/substitutions. Tied safety-limit baseball games resume saved RNG before funding/advancement.
 
 ## References / notification ledger
 
