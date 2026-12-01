@@ -127,8 +127,9 @@ function practiceButton(sport,kind,label){
  return '<button class="choice" data-training="'+kind+'" onclick="'+handler+'(this.dataset.training)"><strong>'+label+'</strong><br><span class="small">'+detail+'</span></button>';
 }
 function fbTrain(kind){const f=s.football;if(!f||f.stage!=='season'||f.phase!==0||!['rush','pass','defense','recovery'].includes(kind))return;
-  if(kind==='recovery'){f.condition=Math.min(100,f.condition+10);f.morale=Math.min(100,f.morale+3);fbLog('Recovery Practice','Condition +10 and morale +3, up to 100.');}
-  else{const gain=practiceGain('football',kind);f[kind]=Math.min(100,f[kind]+gain);f.condition=Math.max(0,f.condition-2);f.morale=Math.max(0,f.morale-1);fbLog('Football Practice',({rush:'Rushing',pass:'Passing',defense:'Defensive'})[kind]+' drills added up to '+gain+' development; condition -2 and morale -1.');}
+  const before={condition:f.condition,morale:f.morale,skill:f[kind]};
+ if(kind==='recovery'){f.condition=Math.min(100,f.condition+10);f.morale=Math.min(100,f.morale+3);fbLog('Recovery Practice','Condition +'+(f.condition-before.condition)+' and morale +'+(f.morale-before.morale)+' (cap 100).');}
+  else{const gain=practiceGain('football',kind);f[kind]=Math.min(100,f[kind]+gain);f.condition=Math.max(0,f.condition-2);f.morale=Math.max(0,f.morale-1);fbLog('Football Practice',({rush:'Rushing',pass:'Passing',defense:'Defensive'})[kind]+' drills added '+(f[kind]-before.skill)+' development; condition -'+(before.condition-f.condition)+' and morale -'+(before.morale-f.morale)+'.');}
   f.phase=1;save();render();}
 function fbPlan(kind,id){const f=s.football;if(!f||f.stage!=='season'||f.phase!==1)return;const plans=kind==='offense'?fbOffenses:kind==='defensePlan'?fbDefenses:null;if(!plans||!Object.hasOwn(plans,id))return;f[kind]=id;save();render();}
 function fbRandom(){const f=s.football;f.seed=(Math.imul(f.seed,1664525)+1013904223)>>>0;return f.seed/4294967296;}
@@ -214,8 +215,9 @@ function bbLog(title,detail){const f=s.baseball;f.history.unshift({year:f.year,w
 function bbCoach(id){const f=s.baseball;if(!f||f.stage!=='hire'||!Object.hasOwn(bbCoaches,id))return;f.coach=id;save();render();}
 function bbStart(){const f=s.baseball;if(!f||f.stage!=='hire')return;f.stage='season';bbLog('Baseball Founded',s.academy+' opened baseball with Coach '+bbCoaches[f.coach].name+'.');save();render();}
 function bbTrain(kind){const f=s.baseball;if(!f||f.stage!=='season'||f.phase!==0||!['batting','power','pitching','fielding','recovery'].includes(kind))return;
- if(kind==='recovery'){f.condition=Math.min(100,f.condition+10);f.morale=Math.min(100,f.morale+3);bbLog('Recovery Practice','Condition +10 and morale +3, up to 100.');}
- else {const amount=practiceGain('baseball',kind);f[kind]=Math.min(100,f[kind]+amount);f.condition=Math.max(0,f.condition-2);f.morale=Math.max(0,f.morale-1);bbLog('Baseball Practice',kind[0].toUpperCase()+kind.slice(1)+' drills added up to '+amount+' development.');}
+ const before={condition:f.condition,morale:f.morale,skill:f[kind]};
+ if(kind==='recovery'){f.condition=Math.min(100,f.condition+10);f.morale=Math.min(100,f.morale+3);bbLog('Recovery Practice','Condition +'+(f.condition-before.condition)+' and morale +'+(f.morale-before.morale)+' (cap 100).');}
+ else {const amount=practiceGain('baseball',kind);f[kind]=Math.min(100,f[kind]+amount);f.condition=Math.max(0,f.condition-2);f.morale=Math.max(0,f.morale-1);bbLog('Baseball Practice',kind[0].toUpperCase()+kind.slice(1)+' drills added '+(f[kind]-before.skill)+' development; condition -'+(before.condition-f.condition)+' and morale -'+(before.morale-f.morale)+'.');}
  f.phase=1;save();render();}
 function bbPlan(kind,id){const f=s.baseball,plans=kind==='battingPlan'?bbBatting:kind==='pitchingPlan'?bbPitching:null;if(!f||f.stage!=='season'||f.phase!==1||!plans||!Object.hasOwn(plans,id))return;f[kind]=id;save();render();}
 function bbTeams(){const f=s.baseball,rating=60+f.week*2+Math.min(18,(f.year-1)*3),clamp=n=>Math.max(0,Math.min(100,n)),roster=f.prospect.status==='enrolled'?2:0;
