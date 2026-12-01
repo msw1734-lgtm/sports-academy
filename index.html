@@ -627,7 +627,7 @@ function recruitingBoard() {
   else if (s.phase === 3) timing = 'Choose one recruiting action, or return to Season for your other staff decisions.';
   else if (s.phase === 4) timing = 'Your staff decision is complete. Return to Season to advance the week.';
   const lastDecision = s.history.find(entry => (entry.year ?? 1) === s.year && entry.week === s.week &&
-    ['Recruiting Visit','Recruit Commits','Malik Commits','Campus Visit','Promise Kept','A Recruiting Promise','Promise Delayed'].includes(entry.title));
+    ['Malik Interest','Recruiting Visit','Recruit Commits','Malik Commits','Campus Visit','Promise Kept','A Recruiting Promise','Promise Delayed'].includes(entry.title));
   if (s.phase === 4 && lastDecision) timing = lastDecision.detail + ' ' + timing;
   let malikActions = '';
   if (recruitingDecisionOpen() && s.malikStatus === 'prospect') {
@@ -650,7 +650,7 @@ function malikInterestGain(kind) {
   return Math.min(100-s.malik,({promise:15,fulfill:22,visit:10})[kind]+coachProfile().recruitingBonus+facilityLevel('recruiting')*2);
 }
 function malikActionButton(kind,label) {
-  return '<button data-malik-action="'+kind+'" onclick="choice(this.dataset.malikAction)">'+label+' (+'+malikInterestGain(kind)+' interest)</button>';
+  return '<button data-malik-action="'+kind+'" '+(kind==='visit'&&s.malik===100?'disabled':'')+' onclick="choice(this.dataset.malikAction)">'+label+' (+'+malikInterestGain(kind)+' interest)</button>';
 }
 function canSignMalik() {
   return s.malikStatus === 'prospect' && s.malik >= 70 && s.promiseKept &&
@@ -693,18 +693,24 @@ function postgameChoices() {
     '<button onclick="signMalik()" ' + (canSignMalik() ? '' : 'disabled') + '>Offer Malik a place</button>' + roster;
 }
 function choice(kind){
-if (['promise','fulfill','delay','visit'].includes(kind) && s.malikStatus !== 'prospect') return;
+if (['promise','fulfill','delay','visit'].includes(kind)) {
+  if (s.malikStatus !== 'prospect' || s.stage !== 'season' || s.phase !== 3) return;
+  if (kind === 'promise' && (s.promise || s.promiseKept)) return;
+  if (['fulfill','delay'].includes(kind) && (!s.promise || s.promiseKept)) return;
+  if (kind === 'visit' && s.malik === 100) return;
+}
+const malikBefore = s.malik;
 if (kind === 'visit') {
   if (s.stage !== 'season' || s.phase !== 3 || !s.promiseKept) return;
   s.malik = Math.min(100, s.malik + 10);
-  remember('Campus Visit', 'Malik toured ' + s.academy + ' and gained up to 10 interest before coach and office bonuses.');
+  remember('Campus Visit', 'Malik toured ' + s.academy + '.');
 }
 if (kind === 'developMalik') {
   if (s.stage !== 'season' || s.phase !== 3 || s.malikStatus !== 'enrolled') return;
   s.malikTrust += 8;
   remember('Malik’s Development', 'Individual work strengthened Malik’s trust by 8.');
 }
-if(kind==='isaiah'){s.isaiah+=9;s.coachTrust+=2;remember('A Freshman Heard','The director gave Isaiah Cole a voice in the program.')}if(kind==='darius'){s.darius+=9;s.morale+=3;remember('Veteran Leadership','Darius Kent was entrusted with leading the locker room.')}if(kind==='mentor'){s.mentor=true;s.development+=5;s.isaiah+=3;s.darius+=3;remember('Mentorship Begins','Darius helped Isaiah in practice.')}if(kind==='train'){s.development+=7;s.morale-=3;remember('Demanding Practices','Intensive training accelerated development but strained morale.')}if(kind==='promise'){s.promise=true;s.malik=Math.min(100,s.malik+15);remember('A Recruiting Promise','Malik Carter was promised an individual development pathway.')}if(kind==='roster'){s.development+=3;s.coachTrust+=3;remember('The Film Room','Coaches focused on the current roster.')}if(kind==='fulfill'){s.promiseKept=true;s.malik=Math.min(100,s.malik+22);s.coachTrust+=4;remember('Promise Kept','The staff showed Malik a concrete development plan.')}if(kind==='delay'){s.malik=Math.max(0,s.malik-12);s.development+=3;remember('Promise Delayed','Malik questioned the academy’s commitment.')}applyCoachEffect(kind);applyRegionEffect(kind);applyFacilityEffect(kind);s.phase++;save();render();focusRecruitingFeedback()}
+if(kind==='isaiah'){s.isaiah+=9;s.coachTrust+=2;remember('A Freshman Heard','The director gave Isaiah Cole a voice in the program.')}if(kind==='darius'){s.darius+=9;s.morale+=3;remember('Veteran Leadership','Darius Kent was entrusted with leading the locker room.')}if(kind==='mentor'){s.mentor=true;s.development+=5;s.isaiah+=3;s.darius+=3;remember('Mentorship Begins','Darius helped Isaiah in practice.')}if(kind==='train'){s.development+=7;s.morale-=3;remember('Demanding Practices','Intensive training accelerated development but strained morale.')}if(kind==='promise'){s.promise=true;s.malik=Math.min(100,s.malik+15);remember('A Recruiting Promise','Malik Carter was promised an individual development pathway.')}if(kind==='roster'){s.development+=3;s.coachTrust+=3;remember('The Film Room','Coaches focused on the current roster.')}if(kind==='fulfill'){s.promiseKept=true;s.malik=Math.min(100,s.malik+22);s.coachTrust+=4;remember('Promise Kept','The staff showed Malik a concrete development plan.')}if(kind==='delay'){s.malik=Math.max(0,s.malik-12);s.development+=3;remember('Promise Delayed','Malik questioned the academy’s commitment.')}applyCoachEffect(kind);applyRegionEffect(kind);applyFacilityEffect(kind);if(['promise','fulfill','visit'].includes(kind))remember('Malik Interest', 'Malik gained '+(s.malik-malikBefore)+' interest ('+malikBefore+' → '+s.malik+'%).');s.phase++;save();render();focusRecruitingFeedback()}
 const tacticProfiles = {
   balanced: {name:'Balanced', strength:0, morale:0, effect:'No strength or morale adjustment.'},
   pace: {name:'Push the pace', strength:4, morale:-4, effect:'+4 team strength; −4 morale after the game.'},
