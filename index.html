@@ -642,6 +642,8 @@ function recruitingBoard() {
 function rosterSummary(sport) {
  const title={basketball:'Basketball',football:'Football',baseball:'Baseball'}[sport];
  const active=[],incoming=[];
+ const effects=sport==='basketball'?recruitBonus():null;
+ const totals=effects?'<p class="small">Active recruit effects: +'+(effects.strength+(s.malikStatus==='enrolled'?3:0))+' team strength · +'+effects.recovery+' morale recovery after games · +'+effects.mentoring+' mentoring development. These add to your coach, region, campus and tactic effects.</p>':'';
  const row=(name,role,detail)=>'<li><strong>'+esc(name)+'</strong> · '+esc(role)+'<p class="small">'+esc(detail)+'</p></li>';
  const recruit=(name,role,status,year,benefit)=>{
   if(status==='enrolled')active.push(row(name,role,'Enrolled · '+yearTitle(year)+'. Active: '+benefit));
@@ -660,7 +662,7 @@ function rosterSummary(sport) {
  }
  return '<details class="panel" aria-label="'+title+' roster"><summary>'+title+' roster</summary><h3>Active players and bonuses</h3>'+
  (active.length?'<ul>'+active.join('')+'</ul>':'<p>No recruited players enrolled yet. The baseball lineup uses the program’s batting, power, pitching and fielding ratings.</p>')+
- (incoming.length?'<h3>Incoming recruits</h3><ul>'+incoming.join('')+'</ul><p class="small">Incoming recruits do not add bonuses this season.</p>':'<p class="small">No incoming commitments.</p>')+
+ totals+(incoming.length?'<h3>Incoming recruits</h3><ul>'+incoming.join('')+'</ul><p class="small">Incoming recruits do not add bonuses this season.</p>':'<p class="small">No incoming commitments.</p>')+
  '<p class="small">This summary shows established roles and recruit bonuses. Program ratings apply to the team; individual player ratings and substitutions are future development.</p></details>';
 }
 function rosterBonusView() {return rosterSummary('basketball');}
