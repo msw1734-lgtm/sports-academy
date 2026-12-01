@@ -24,4 +24,16 @@ for(const sport of ['football','baseball'])for(const level of [0,1,2,3]) {
  b.run('s.campus.funds=1000');for(let i=0;i<4;i++)b.run(`upgradeFacility('${sport}')`);const max=read(b);b.run(`upgradeFacility('${sport}')`);check(()=>assert.deepEqual(read(b),max));
  b.run(sport==='football'?'fbReset()':'bbReset()');check(()=>assert.deepEqual(read(b).campus,max.campus));check(()=>assert.deepEqual(read(b)[other],max[other]));
 }
+// Training upgrades survive completed years; other programs do not advance.
+for(const sport of ['football','baseball'])check(()=>{
+ const b=boot('index.html');b.run("startSeason();openFootball();fbStart();openBaseball();bbStart();s.campus.funds=2000;upgradeFacility('football');upgradeFacility('baseball')");
+ const initial=read(b),other=sport==='football'?'baseball':'football';
+ for(let year=0;year<2;year++){
+  for(let week=0;week<8;week++)b.run(sport==='football'?"fbTrain('rush');fbPlay();fbAdvance()":"bbTrain('batting');bbPlay();bbAdvance()");
+  assert.equal(read(b)[sport].stage,'complete');b.run(sport==='football'?'fbNextSeason()':'bbNextSeason()');
+ }
+ const final=read(b);assert.equal(final[sport].year,3);assert.equal(final.campus.levels[sport],1);assert.deepEqual(final[other],initial[other]);
+ for(const key of ['academy','mascot','land','coach','week','phase','tactic','w','l','recruits','gameResults','seasonResults'])assert.deepEqual(final[key],initial[key]);
+ assert.deepEqual(read(boot('index.html',final)),final);
+});
 console.log(`${checks} sport facility checks passed: legacy migration, cost/limits, coach stacking, caps, sport isolation, weekly guards, reload/import and program resets.`);
