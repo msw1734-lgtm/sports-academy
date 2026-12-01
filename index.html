@@ -424,9 +424,9 @@ let recruitingOpen = false;
 let selectedFacility = 'court';
 let campusFeedback = '';
 const facilities = {
-  court: { name: 'Training Court', benefit: 'Each level above 1 adds +1 development to mentoring and intensive training.' },
-  recovery: { name: 'Recovery Lodge', benefit: 'Each level restores +1 morale after every game.' },
-  recruiting: { name: 'Recruiting Office', benefit: 'Each level adds +2 interest on promises and campus visits.' }
+  court: { name: 'Training Court', scope: 'Basketball', benefit: 'Basketball: each level above 1 adds +1 development to mentoring and intensive training. Football and baseball have their own practice programs.' },
+  recovery: { name: 'Recovery Lodge', scope: 'Basketball · Football · Baseball', benefit: 'All three sports: each level adds +1 morale after a finished game, up to 100. This stacks with that program’s other recovery effects.' },
+  recruiting: { name: 'Recruiting Office', scope: 'Basketball', benefit: 'Basketball: each level adds +2 interest to promises and campus visits. Football and baseball visits currently add up to 15 interest without this office bonus.' }
 };
 function ensureCampus() {
   if (!s.campus) {
@@ -495,7 +495,7 @@ function campusScreen() {
   const cost = upgradeCost(id);
   return `<div class="eyebrow">Academy Grounds</div><h1>${esc(s.academy)}</h1>
     <p>Build the home of the ${esc(s.mascot)}.</p>
-    <div class="panel campus-wallet"><div><b>Campus funds</b><p class="small">Earn 50 each completed week, plus 25 for a win.</p></div><strong>${s.campus.funds}</strong></div>
+    <div class="panel campus-wallet"><div><b>Campus funds</b><p class="small">All programs share these funds. Earn 50 per completed week in any sport, plus 25 for a win.</p></div><strong>${s.campus.funds}</strong></div>
     ${regionView()}
     <div class="campus-map" data-region="${regionProfile().theme}" aria-label="Campus facilities">
       ${Object.entries(facilities).map(([key, value]) => `<button class="site" data-level="${facilityLevel(key)}" aria-pressed="${id === key}" onclick="selectFacility('${key}')"><span class="building" aria-hidden="true"></span><strong>${value.name}</strong><small>${facilityLevel(key) ? 'Level ' + facilityLevel(key) : 'Ready to build'}</small></button>`).join('')}
@@ -503,7 +503,7 @@ function campusScreen() {
       <button class="site" onclick="openBaseball()"><span class="sport-plot" aria-hidden="true">⚾</span><strong>Baseball Diamond</strong><small>Open baseball program</small></button>
       <div class="site future"><span class="sport-plot" aria-hidden="true">🌳</span><strong>Founders’ Grove</strong><small>Your academy’s roots</small></div>
     </div>
-    <section class="panel facility-detail" aria-label="Selected facility" tabindex="-1"><div class="eyebrow">${level ? 'Level ' + level + ' of 3' : 'New facility'}</div><h2>${facility.name}</h2><p>${facility.benefit}</p>
+    <section class="panel facility-detail" aria-label="Selected facility" tabindex="-1"><div class="eyebrow">${level ? 'Level ' + level + ' of 3' : 'New facility'}</div><h2>${facility.name}</h2><p class="tag">${facility.scope}</p><p>${facility.benefit}</p>
       <button onclick="upgradeFacility('${id}')" ${cost === undefined || s.campus.funds < cost ? 'disabled' : ''}>${cost === undefined ? 'Fully upgraded' : (level ? 'Upgrade' : 'Build') + ' · ' + cost + ' funds'}</button>
       ${cost !== undefined && s.campus.funds < cost ? `<p class="small">You need ${cost - s.campus.funds} more funds.</p>` : ''}
       <p class="campus-feedback" role="status" aria-live="polite">${esc(campusFeedback)}</p>
