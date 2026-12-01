@@ -631,9 +631,9 @@ function recruitingBoard() {
   if (s.phase === 4 && lastDecision) timing = lastDecision.detail + ' ' + timing;
   let malikActions = '';
   if (recruitingDecisionOpen() && s.malikStatus === 'prospect') {
-    malikActions = s.promiseKept ? '<button onclick="choice(\'visit\')">Host a campus visit (+10 interest)</button>' :
-      s.promise ? '<button onclick="choice(\'fulfill\')">Fulfill Malik’s promise</button><button class="secondary" onclick="choice(\'delay\')">Delay the promise</button>' :
-      '<button onclick="choice(\'promise\')">Promise Malik a development pathway</button>';
+    malikActions = s.promiseKept ? malikActionButton('visit','Host a campus visit') :
+      s.promise ? malikActionButton('fulfill','Fulfill Malik’s promise')+'<button class="secondary" onclick="choice(\'delay\')">Delay the promise</button>' :
+      malikActionButton('promise','Promise Malik a development pathway');
   }
   return '<div class="eyebrow">Build your roster</div><h1>Recruiting Board</h1><p class="small">' + esc(s.academy) + ' · ' + esc(yearTitle()) + ' · Week ' + s.week + '</p><p>Visits and in-season offers use your weekly postgame staff decision. Jonah Reed adds +5 visit interest; each Recruiting Office level adds +2.</p><p id="recruit-feedback" role="status" tabindex="-1">' +
     esc(timing) + '</p>' + recruitingView(true) + malikActions + Object.keys(recruitProfiles).map(recruitCard).join('') +
@@ -646,6 +646,12 @@ function rosterBonusView() {
     '<p><strong>' + recruitProfiles[id].name + '</strong> · ' + recruitProfiles[id].benefit + '</p>').join('') + '</section>';
 }
 
+function malikInterestGain(kind) {
+  return Math.min(100-s.malik,({promise:15,fulfill:22,visit:10})[kind]+coachProfile().recruitingBonus+facilityLevel('recruiting')*2);
+}
+function malikActionButton(kind,label) {
+  return '<button data-malik-action="'+kind+'" onclick="choice(this.dataset.malikAction)">'+label+' (+'+malikInterestGain(kind)+' interest)</button>';
+}
 function canSignMalik() {
   return s.malikStatus === 'prospect' && s.malik >= 70 && s.promiseKept &&
     (s.stage === 'complete' || (s.stage === 'season' && s.phase === 3));
@@ -671,9 +677,9 @@ function recruitingView(onBoard = false) {
     '</h2><p>Malik Carter · Point Guard · Potential 94</p><p>' + esc(recruitStatusText()) + '</p>' +
     (s.malikStatus === 'prospect' ? '<div class="tag">Interest ' + s.malik + '% / 70% needed</div><div class="tag">' +
       (s.promiseKept ? 'Promise fulfilled' : s.promise ? 'Promise outstanding' : 'No promise made') +
-      '</div><p class="small">A place requires at least 70% interest and a fulfilled promise. Campus visits use your weekly staff decision; Jonah Reed and the Recruiting Office improve interest gains.</p>' +
+      '</div><p class="small">A place requires at least 70% interest and a fulfilled promise. '+(s.malik<70?'Needs '+(70-s.malik)+' more interest. ':'Interest requirement met. ')+'An accepted offer joins in '+esc(yearTitle(s.year+1))+'. His +3 team strength begins on enrollment. Jonah Reed and the Recruiting Office improve interest gains.</p>' +
       (s.stage === 'complete' || onBoard ? '<button onclick="signMalik()" ' + (canSignMalik() ? '' : 'disabled') +
-        '>Offer Malik a place</button><p class="small">' + (canSignMalik() ? 'Offer a place now to bring Malik in next season.' : 'Use postgame recruiting decisions to meet the requirements, then offer a place during postgame or season review.') + '</p>' : '') :
+        '>Offer Malik a place</button><p class="small">' + (canSignMalik() ? 'Offer a place now for '+yearTitle(s.year+1)+'. His +3 team strength begins on enrollment.' : 'Use postgame recruiting decisions to meet the requirements, then offer a place during postgame or season review.') + '</p>' : '') :
       '<div class="tag">' + (s.malikStatus === 'committed' ? 'Committed · ' + esc(yearTitle(s.malikEntryYear)) :
         'Enrolled · ' + esc(yearTitle(s.malikEntryYear)) + ' · Trust ' + s.malikTrust) + '</div>') + '</section>';
 }
@@ -681,9 +687,9 @@ function postgameChoices() {
   const roster = '<button class="secondary" onclick="choice(\'roster\')">Focus on the current roster</button>';
   if (s.malikStatus === 'enrolled') return '<button onclick="choice(\'developMalik\')">Develop Malik (+8 trust)</button>' + roster;
   if (s.malikStatus === 'committed') return roster;
-  if (s.promise && !s.promiseKept) return '<button onclick="choice(\'fulfill\')">Fulfill Malik’s promise</button><button class="secondary" onclick="choice(\'delay\')">Delay the promise</button>';
-  if (!s.promiseKept) return '<button onclick="choice(\'promise\')">Promise Malik a development pathway</button>' + roster;
-  return '<button onclick="choice(\'visit\')">Host a campus visit (+10 interest)</button>' +
+  if (s.promise && !s.promiseKept) return malikActionButton('fulfill','Fulfill Malik’s promise')+'<button class="secondary" onclick="choice(\'delay\')">Delay the promise</button>';
+  if (!s.promiseKept) return malikActionButton('promise','Promise Malik a development pathway') + roster;
+  return malikActionButton('visit','Host a campus visit') +
     '<button onclick="signMalik()" ' + (canSignMalik() ? '' : 'disabled') + '>Offer Malik a place</button>' + roster;
 }
 function choice(kind){
