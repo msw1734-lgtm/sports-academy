@@ -583,11 +583,14 @@ function canOfferRecruit(id) {
   return Object.hasOwn(recruitProfiles,id) && s.recruits[id].status === 'prospect' &&
     s.recruits[id].interest >= 70 && (s.stage === 'complete' || recruitingDecisionOpen());
 }
+function recruitVisitGain(id) {
+  return Math.min(100-s.recruits[id].interest,15+coachProfile().recruitingBonus+facilityLevel('recruiting')*2);
+}
 function visitRecruit(id) {
-  if (!Object.hasOwn(recruitProfiles,id) || !recruitingDecisionOpen() || s.recruits[id].status !== 'prospect') return;
+  if (!Object.hasOwn(recruitProfiles,id) || !recruitingDecisionOpen() || s.recruits[id].status !== 'prospect' || s.recruits[id].interest >= 100) return;
   const recruit = s.recruits[id];
   const before = recruit.interest;
-  recruit.interest = Math.min(100, before + 15 + coachProfile().recruitingBonus + facilityLevel('recruiting') * 2);
+  recruit.interest = before + recruitVisitGain(id);
   remember('Recruiting Visit', recruitProfiles[id].name + ' visited ' + s.academy + '. Interest rose by ' + (recruit.interest-before) + ' to ' + recruit.interest + '%.');
   s.phase = 4;
   save();
@@ -613,9 +616,9 @@ function recruitCard(id) {
     '</p><p>' + profile.benefit + '</p><div class="tag">' +
     (prospect ? 'Interest ' + recruit.interest + '% / 70% needed' : recruit.status === 'committed' ?
       'Committed · Joins ' + esc(yearTitle(recruit.entryYear)) : 'Enrolled · ' + esc(yearTitle(recruit.entryYear))) + '</div>' +
-    (prospect ? '<p class="small">Visit to build interest. Offer a place at 70% to bring him in next season. Perks start when he enrolls.</p>' +
-      '<button data-recruit="' + id + '" onclick="visitRecruit(this.dataset.recruit)" ' + (recruitingDecisionOpen() ? '' : 'disabled') +
-      '>Visit ' + profile.name + ' (+15 interest)</button><button class="secondary" data-recruit="' + id +
+    (prospect ? '<p class="small">Visit to build interest. '+(recruit.interest<70?'Needs '+(70-recruit.interest)+' more interest for an offer.':'Interest requirement met.')+' An accepted offer enrolls in '+esc(yearTitle(s.year+1))+'. Perks start when he enrolls.</p>' +
+      '<button data-recruit="' + id + '" onclick="visitRecruit(this.dataset.recruit)" ' + (recruitingDecisionOpen() && recruit.interest < 100 ? '' : 'disabled') +
+      '>Visit ' + profile.name + ' (+' + recruitVisitGain(id) + ' interest)</button><button class="secondary" data-recruit="' + id +
       '" onclick="offerRecruit(this.dataset.recruit)" ' + (canOfferRecruit(id) ? '' : 'disabled') + '>Offer ' + profile.name + ' a place</button>' : '') + '</section>';
 }
 function recruitingBoard() {
