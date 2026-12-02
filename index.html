@@ -66,6 +66,13 @@
  .season-schedule summary{cursor:pointer;font-weight:800;color:#f0cd82}.season-schedule:not(.panel){margin-top:12px}.match-list{list-style:none;padding:0;margin:16px 0 0}.match-list li{border-top:1px solid #34475b;padding:12px 0}.match-head{display:flex;gap:8px 12px;flex-wrap:wrap;justify-content:space-between}.match-head strong{font-size:15px;flex:1 1 190px}.match-score{font-weight:800;white-space:nowrap}.match-score.success{color:#9ce0b8}.match-score.warning{color:#f0cd82}.match-list p{margin:5px 0 0}
 .sport-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.sport-tabs button{font-size:14px;margin:0;background:#304964;color:white}.sport-tabs button[aria-pressed="true"]{background:#e4b95b;color:#142238}.sport-tabs span{flex-basis:100%}.football-field{min-height:140px;display:flex;align-items:center;justify-content:space-around;gap:14px;padding:18px;border:2px solid #d9e5d1;border-radius:14px;background:repeating-linear-gradient(90deg,transparent 0 9%,#e5edda88 9% 10%),#2d6948}.football-field span{max-width:30%;font-size:13px;text-align:center;overflow-wrap:anywhere}.football-field b{font-size:26px;background:#2d6948;padding:6px}.fb-plan-options{display:flex;flex-wrap:wrap;gap:6px}.fb-plan-options button[aria-pressed="true"]{background:#e4b95b;color:#142238;outline:2px solid #f3cc76}
 .baseball-field{border:2px solid #c5dfbe;border-radius:18px;background:radial-gradient(ellipse at 50% 100%,#9a7546 0 18%,#356a42 19% 70%,#254e34 71%);padding:24px;text-align:center;font-size:22px;font-weight:800;overflow-wrap:anywhere}.score-scroll{max-width:100%;overflow-x:auto;border:1px solid #60728b;border-radius:10px;margin:12px 0}.score-scroll table{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}.score-scroll th,.score-scroll td{padding:9px;border:1px solid #304964;text-align:center}.score-scroll th:first-child{min-width:120px;text-align:left}.score-scroll caption{padding:10px;text-align:left;font-weight:bold}.tactics button[aria-pressed="true"]{background:#e4b95b;color:#142238}
+
+.campus-map [data-facility="football"] .building { width:90px;height:52px;border:3px solid #e4d7b2;background:repeating-linear-gradient(90deg,transparent 0 15px,#dce9dc 15px 17px,transparent 17px 29px),#3c7652;box-shadow:none; }
+.campus-map [data-facility="football"] .building::before { display:none; }
+.campus-map [data-facility="baseball"] .building { width:58px;height:58px;transform:rotate(45deg);border:7px solid #b78a58;background:#4c8055;box-shadow:none;margin:14px 0; }
+.campus-map [data-facility="baseball"] .building::before { display:none; }
+.campus-map [data-facility="court"] .building { width:82px;height:50px;border:3px solid #f0d6a2;background:linear-gradient(90deg,transparent 48%,#f0d6a2 49% 51%,transparent 52%),#a77345;box-shadow:none; }
+.campus-map [data-facility="court"] .building::before { display:none; }
 </style></head><body><main id="app"></main><script src="src/baseball-engine.js"></script><script>
 'use strict';const KEY='sports-academy-1-2-save';const lands=['🏔️ The Mountains','🌊 The Oceanside','🏜️ The Desert','🌲 The Forest','🌾 The Plains','❄️ The Frozen North'];const foes=['Stonebridge','Crownspire','Pinehaven','Red Valley','Northgate','Summit Prep','Stonebridge','Summit Invitational'];const defaultState=()=>({stage:'intro',step:0,activeSport:'basketball',football:null,baseball:null,year:1,seasonResults:[],gameResults:[],academy:'Summit Valley Academy',mascot:'Eagles',land:'🌊 The Oceanside',colors:'Navy & Gold',coach:'Eli Navarro',philosophy:'Development',week:1,phase:0,tactic:'balanced',w:0,l:0,development:62,morale:60,coachTrust:60,isaiah:50,darius:55,malik:25,recruits:{nolan:{interest:25,status:'prospect',entryYear:0},theo:{interest:20,status:'prospect',entryYear:0}},malikStatus:'prospect',malikEntryYear:0,malikTrust:50,promise:false,promiseKept:false,mentor:false,seed:1734,history:[],last:null,completed:false});
 const fbCoaches = {
@@ -560,18 +567,19 @@ function campusScreen() {
   return `<div class="eyebrow">Academy Grounds</div><h1>${esc(s.academy)}</h1>
     <p>Build the home of the ${esc(s.mascot)}.</p>
     <div class="panel campus-wallet"><div><b>Campus funds</b><p class="small">All programs share these funds. Earn 50 per completed week in any sport, plus 25 for a win.</p></div><strong>${s.campus.funds}</strong></div>
+    <section class="panel facility-detail" aria-label="Selected facility" tabindex="-1"><div class="eyebrow">${level ? 'Level ' + level + ' of 3' : 'New facility'}</div><h2>${facility.name}</h2><p class="tag">${facility.scope}</p><p>${facility.benefit}</p>
+      <button onclick="upgradeFacility('${id}')" ${cost === undefined || s.campus.funds < cost ? 'disabled' : ''}>${cost === undefined ? 'Fully upgraded' : (level ? 'Upgrade' : 'Build') + ' · ' + cost + ' funds'}</button>
+      ${cost !== undefined && s.campus.funds < cost ? `<p class="small">You need ${cost - s.campus.funds} more funds.</p>` : ''}
+      ${cost!==undefined && s.campus.funds>=cost?`<p class="small">Balance after ${level?'upgrade':'build'}: ${s.campus.funds-cost} funds.</p>`:''}
+      <p class="campus-feedback" role="status" aria-live="polite">${esc(campusFeedback)}</p>
+    </section>
     ${regionView()}
-    <div class="campus-map" data-region="${regionProfile().theme}" aria-label="Campus facilities">
-      ${Object.entries(facilities).map(([key, value]) => `<button class="site" data-level="${facilityLevel(key)}" aria-pressed="${id === key}" onclick="selectFacility('${key}')"><span class="building" aria-hidden="true"></span><strong>${value.name}</strong><small>${facilityLevel(key) ? 'Level ' + facilityLevel(key) : 'Ready to build'}</small></button>`).join('')}
+    <h2>Campus map</h2><p class="small">Choose a building to review its benefits and upgrade above. Building costs use shared academy funds.</p><div class="campus-map" data-region="${regionProfile().theme}" aria-label="Campus facilities">
+      ${Object.entries(facilities).map(([key, value]) => `<button class="site" data-facility="${key}" data-level="${facilityLevel(key)}" aria-pressed="${id === key}" onclick="selectFacility('${key}')"><span class="building" aria-hidden="true"></span><strong>${value.name}</strong><small>${facilityLevel(key) ? 'Level ' + facilityLevel(key) : 'Ready to build'}</small><small>${value.scope}</small><small>${upgradeCost(key)===undefined?'Fully upgraded':(facilityLevel(key)?'Upgrade':'Build')+' · '+upgradeCost(key)+' funds'}</small></button>`).join('')}
       <button class="site" onclick="openFootball()"><span class="sport-plot" aria-hidden="true">🏈</span><strong>Football Grounds</strong><small>Open football program</small></button>
       <button class="site" onclick="openBaseball()"><span class="sport-plot" aria-hidden="true">⚾</span><strong>Baseball Diamond</strong><small>Open baseball program</small></button>
       <div class="site future"><span class="sport-plot" aria-hidden="true">🌳</span><strong>Founders’ Grove</strong><small>Your academy’s roots</small></div>
     </div>
-    <section class="panel facility-detail" aria-label="Selected facility" tabindex="-1"><div class="eyebrow">${level ? 'Level ' + level + ' of 3' : 'New facility'}</div><h2>${facility.name}</h2><p class="tag">${facility.scope}</p><p>${facility.benefit}</p>
-      <button onclick="upgradeFacility('${id}')" ${cost === undefined || s.campus.funds < cost ? 'disabled' : ''}>${cost === undefined ? 'Fully upgraded' : (level ? 'Upgrade' : 'Build') + ' · ' + cost + ' funds'}</button>
-      ${cost !== undefined && s.campus.funds < cost ? `<p class="small">You need ${cost - s.campus.funds} more funds.</p>` : ''}
-      <p class="campus-feedback" role="status" aria-live="polite">${esc(campusFeedback)}</p>
-    </section>
     <button class="big" onclick="returnFromCampus()">${campusReturnSport === 'football' ? 'Return to Football' : campusReturnSport === 'baseball' ? 'Return to Baseball' : s.stage === 'complete' ? 'Return to Basketball Season Review' : 'Continue Basketball Season'}</button>`;
 }
 
