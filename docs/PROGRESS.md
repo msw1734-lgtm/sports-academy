@@ -1,10 +1,20 @@
 # Sports Academy checkpoint
 
-Updated December 1, 2026 (America/Chicago), during an actual development session. Started from main `b4e9a50165bc38d328639cc4b43f4f463287c3f4`, source blob `de2380e115761c209c522c6e347bd9fed61bd414`. User explicitly prioritized preparing a polished presentation demo after the roster work. No root AGENTS.md; README guidance applies. Re-fetch SHAs before writes, preserve concurrent work and existing GitHub Pages hosting.
+Updated December 1, 2026 (America/Chicago), during an actual development session. Latest campus session started from main `16ae59ec3478d2c8e2fe9b02d9d0a50ab6a66dae`, source blob `15824646c7e8df644d45c729a0c8bf18ab52f97d`. User explicitly prioritized preparing a polished presentation demo after the roster work. No root AGENTS.md; README guidance applies. Re-fetch SHAs before writes, preserve concurrent work and existing GitHub Pages hosting.
 
 ## Current state
 
 Basketball, football and baseball retain independent playable eight-game programs, coaches, recruiting, tactics/plans, continuing seasons, histories and roster summaries. Preserve academy names/mascots, six themed regions (mountains, oceanside, desert, forest, plains, frozen north), campus/funds/facilities and existing saves. Storage key/schema unchanged: `sports-academy-1-2-save`. Additional prospects, individual player ratings and substitutions remain future development. No new sport milestone declared.
+
+## Presentation demo pass 2 — campus
+
+- `7510cc4e8b4ba8407dd97cc12eff13b2b557c886`: selected facility controls now precede scenery/map; selecting a map tile focuses those controls. Tiles show sport scope and build/upgrade costs. Affordable purchases preview remaining funds. Football, baseball and basketball practice tiles have distinct field/diamond/court landmarks. Gameplay, costs and save schema unchanged.
+- `39b8766e4f5ef8a6c740ed306bb2be0f154cda92`: 94 campus presentation checks for every facility through max level, affordability, exact deductions and non-mutating rendering. Existing campus navigation (12) and sport facilities (154) passed, including coach stacking, caps, weekly guards, sport isolation, reload/import and program resets.
+- `aa5fd68617719cfd7fe63eb7ae6be9ead52d5e68`: walkthrough now rehearses campus selection, purchase, remaining funds and insufficient funds. Removed unmeasured five-minute label.
+- Fresh preview UI: founded Coastal Demo Academy/Climbers in Oceanside with Mara Bennett. Built Recovery Lodge for 100; confirmed 100 remaining, disabled 150 upgrade and 50 shortage. Reload retained purchase. Built Football Practice Field with remaining 100, confirmed zero balance and shortage. Opened both sport programs through campus plots and verified return-to-football/baseball paths. No live save reset or purchase performed.
+- Phone-width preview: selected detail received focus and scrolled above the map; controls/text fit 320 and 430 iframe widths (client/scroll 305/305 and 415/415). Screenshots inspected costs, sport landmarks and focused detail. These are browser previews, not physical iPhone tests.
+- Additional regression: founding (9), roster summaries (17), football (1,566) and baseball program (757) passed this session. Total 2,609 checks across seven suites. Import in those suites uses a FileReader stub; browser picker import remains unverified. No new full-season UI playthrough this session.
+- Pages run `46789036686` for `aa5fd68617719cfd7fe63eb7ae6be9ead52d5e68` completed build/deploy/report jobs successfully. Verified public URL https://msw1734-lgtm.github.io/sports-academy/?v=7510cc4e . Live UI showed new selected-details-first layout and 1550 balance preview from 1700 funds, selected Baseball Training Center, then returned to unchanged basketball Year Two week 7 Academy Times. Existing live QA save preserved.
 
 ## Presentation demo pass 1
 
@@ -27,7 +37,7 @@ Core opening/guide/founding changes: Pages run `46768117650` succeeded for `e61e
 
 ## Next step / blockers
 
-Continue presentation priority: improve campus navigation/visual polish, rehearse docs/DEMO.md on a phone, and validate physical iPhone export/import/home-screen behavior before calling the demo presentation-ready. User-facing estimate was 3–5 focused sessions, not a delivery promise; this was the first opening/guide/setup pass. No actionable access blocker. Michael explicitly requested a notification when the polished presentation demo is ready. Existing development task prompt was updated to prioritize the presentation and notify once readiness is verified; its schedule was unchanged, and no extra task was created. Demo-ready notification remains pending. Keep nightly reporting in place.
+Continue presentation priority: rehearse the complete docs/DEMO.md route from fresh and saved academies, then obtain physical iPhone export/import/home-screen validation before calling the demo presentation-ready. Campus navigation pass is complete; do not treat this as demo-ready notification. User-facing estimate was 3–5 focused sessions, not a delivery promise; opening/guide/setup and campus presentation passes are complete. No actionable access blocker. Michael explicitly requested a notification when the polished presentation demo is ready. Existing development task prompt was updated to prioritize the presentation and notify once readiness is verified; its schedule was unchanged, and no extra task was created. Demo-ready notification remains pending. Keep nightly reporting in place.
 
 ## References / notification ledger
 
