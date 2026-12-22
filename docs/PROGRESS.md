@@ -1,5 +1,16 @@
 # Sports Academy checkpoint
 
+## December 21, 2026 · Academy Times
+
+Game commit `d7601ae3ccb98986207e9e6a7e9c587204f00e30` from `8228393710364530a537994bdc1486f532ef5bb1`. GitHub Pages run 50978382374 succeeded. Live browser opened Year 2 Week 7 and expanded Academy Times with all three sports and Hall of Fame. No new sport release.
+
+- Editions, rivalries, scoring records, campus/recruiting news and Hall of Fame derive from existing saved results and events. No save schema or scoring changes. Basketball dramatizes margin and leader, football uses drive logs and baseball uses inning events. No animated replays or championship playoff system.
+- Local Chromium UI ran fresh founding, hiring, lodge, basketball, recruiting, football and baseball through eight games each into year two across tests. Existing test save produced an 80–77 Isaiah buzzer-beater against Crownspire with Conserve Energy in week two. Archive survived reload, export/reset/import. Three-sport re-export matched JSON. Invalid import left progress intact. Checked widths 320, 390, 420 and 1100. No new physical iPhone test. Prior owner confirmation covers Home Screen save transfer only.
+- Next check long-running archive navigation and physical iPhone presentation. Keep existing hosting, saves and schedules. Prior notes below are historical.
+
+## Earlier checkpoint
+
+
 Updated December 1, 2026 (America/Chicago), during an actual development session. Latest campus session started from main `16ae59ec3478d2c8e2fe9b02d9d0a50ab6a66dae`, source blob `15824646c7e8df644d45c729a0c8bf18ab52f97d`. User explicitly prioritized preparing a polished presentation demo after the roster work. No root AGENTS.md; README guidance applies. Re-fetch SHAs before writes, preserve concurrent work and existing GitHub Pages hosting.
 
 ## Current state
